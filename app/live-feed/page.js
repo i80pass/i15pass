@@ -4,6 +4,7 @@ import { SITE } from "@/lib/site-config";
 import { CORRIDORS, statusCorridor } from "@/lib/corridors";
 import { getCorridorStatus, cleanEvent } from "@/lib/ndot";
 import { webPageSchema } from "@/lib/schema";
+import { unreadStretchNote } from "@/lib/nws-summary";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -35,7 +36,12 @@ export default async function LiveFeedPage() {
       </div>
       <section className="mt-10">
         <h2 className="text-xl font-bold text-on-surface mb-3">All current events on this corridor</h2>
-        {allEvents.length ? (
+        {unreadStretchNote(anyUnread, allEvents.length) && (
+          <div className="glass-card rounded-2xl p-4 mb-3 text-sm text-secondary leading-relaxed">
+            {unreadStretchNote(anyUnread, allEvents.length)}
+          </div>
+        )}
+        {allEvents.length > 0 ? (
           <div className="glass-card rounded-2xl divide-y divide-outline-variant/20 overflow-hidden">
             {allEvents.slice(0, 30).map(({ e, corridor }, i) => (
               <div key={i} className="px-4 py-3">
@@ -44,17 +50,12 @@ export default async function LiveFeedPage() {
               </div>
             ))}
           </div>
-        ) : anyUnread ? (
-          <div className="glass-card rounded-2xl p-4 text-sm text-secondary leading-relaxed">
-            The live feed for at least one stretch is not answering right now, so events there cannot be shown. Check
-            Nevada 511 or Caltrans QuickMap before you drive.
-          </div>
-        ) : (
+        ) : !anyUnread ? (
           <div className="glass-card rounded-2xl p-4 text-sm text-secondary leading-relaxed">
             No events are showing for this corridor right now. When the live feeds are connected, incidents,
             roadwork, and closures stream here as they are posted.
           </div>
-        )}
+        ) : null}
       </section>
     </main>
   );

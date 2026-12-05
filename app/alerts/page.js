@@ -4,6 +4,7 @@ import { TOWNS } from "@/lib/towns";
 import { getAlerts, cleanText } from "@/lib/ndot";
 import { getWeatherAlerts } from "@/lib/weather";
 import { webPageSchema } from "@/lib/schema";
+import { nwsSummary } from "@/lib/nws-summary";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -16,8 +17,9 @@ export default async function AlertsPage() {
   const ndotAlerts = await getAlerts();
   const watchTowns = TOWNS.filter((t) => ["las-vegas", "mesquite", "barstow", "st-george"].includes(t.slug));
   const nws = await Promise.all(watchTowns.map(async (t) => ({ town: t, alerts: await getWeatherAlerts(t) })));
-  const nwsWith = nws.filter((x) => x.alerts?.length);
-  const nwsUnread = nws.some((x) => x.alerts === null);
+  // A failed read for one town stays named even when another town has a
+  // warning (lib/nws-summary.js).
+  const { withAlerts: nwsWith, unreadTowns, showNone } = nwsSummary(nws);
   return (
     <main className="px-container-padding-mobile md:px-container-padding-desktop pb-20 md:pb-12">
       <JsonLd data={webPageSchema({ path: "/alerts", title: metadata.title, description: metadata.description })} />
@@ -50,7 +52,13 @@ export default async function AlertsPage() {
       </section>
       <section className="mt-10">
         <h2 className="text-xl font-bold text-on-surface mb-3">Weather Service warnings</h2>
-        {nwsWith.length ? (
+        {unreadTowns.length > 0 && (
+          <div className="glass-card rounded-2xl p-4 mb-3 text-sm text-secondary leading-relaxed">
+            The National Weather Service alert feed could not be read for {unreadTowns.join(", ")}. Warnings there
+            are unknown right now, not clear. Check weather.gov before you drive.
+          </div>
+        )}
+        {nwsWith.length > 0 && (
           <div className="space-y-3">
             {nwsWith.flatMap(({ town, alerts }) =>
               alerts.map((a, i) => (
@@ -61,13 +69,8 @@ export default async function AlertsPage() {
               ))
             )}
           </div>
-        ) : nwsUnread ? (
-          <div className="glass-card rounded-2xl p-4 text-sm text-secondary leading-relaxed">
-            The National Weather Service alert feed could not be read for{" "}
-            {nws.filter((x) => x.alerts === null).map((x) => x.town.name).join(", ")}. Warnings there are unknown
-            right now, not clear. Check weather.gov before you drive.
-          </div>
-        ) : (
+        )}
+        {showNone && (
           <div className="glass-card rounded-2xl p-4 text-sm text-secondary leading-relaxed">
             No active National Weather Service alerts for Las Vegas, Mesquite, Barstow, or St. George right now.
           </div>

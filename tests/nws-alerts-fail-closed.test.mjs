@@ -29,12 +29,14 @@ const one = await getPointAlerts(36.1, -115.1);
 check("successful read returns the alert", one?.[0]?.event === "Flash Flood Warning");
 
 const alerts = readFileSync(join(root, "app/alerts/page.js"), "utf8");
-check("alerts: computes nwsUnread from null reads", /nwsUnread\s*=\s*nws\.some\(\(x\)\s*=>\s*x\.alerts\s*===\s*null\)/.test(alerts));
-const iUnread = alerts.indexOf(") : nwsUnread ? (");
+// Dec 5, 2026: unread towns and the none line now come from
+// lib/nws-summary.js (tests/nws-partial-unread.test.mjs covers the logic).
+check("alerts: unread towns from nwsSummary", alerts.includes("nwsSummary(nws)") && alerts.includes("unreadTowns.join"));
+const iUnread = alerts.indexOf("{showNone && (");
 const iNone = alerts.indexOf("No active National Weather Service alerts");
-check("alerts: none line only after the unread branch", iUnread > 0 && iNone > iUnread);
+check("alerts: none line only behind showNone", iUnread > 0 && iNone > iUnread);
 check("alerts: no claim that no Nevada 511 alerts are showing", !alerts.includes("No Nevada 511 alerts are showing"));
-check("alerts: filter tolerates null", /x\.alerts\?\.length/.test(alerts));
+check("alerts: no bare x.alerts.length filter", !/x\.alerts\.length/.test(alerts));
 
 const slug = readFileSync(join(root, "app/[slug]/page.js"), "utf8");
 check("slug: no bare alerts.length (crashes or hides a failed read)", !/[^?]alerts\.length/.test(slug.replace(/alerts\?\.length/g, "")) );

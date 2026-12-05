@@ -1,5 +1,5 @@
 export default function JsonLd({ data }) {
-  const blocks = Array.isArray(data) ? data : [data];
+  const blocks = (Array.isArray(data) ? data : [data]).filter(Boolean);
   return (
     <>
       {blocks.map((b, i) => (

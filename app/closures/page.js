@@ -20,6 +20,9 @@ export default async function ClosuresPage() {
     return { corridor: c, status: s, closures };
   });
   const anyClosure = rows.some((r) => r.status.live && (r.status.closed || r.closures.length));
+  // Fail closed (Dec 4, 2026, 9:43 PM run): "no full closure on any
+  // stretch" is only true when every stretch was read.
+  const anyUnread = rows.some((r) => !r.status.live);
   return (
     <main className="px-container-padding-mobile md:px-container-padding-desktop pb-20 md:pb-12">
       <JsonLd data={webPageSchema({ path: "/closures", title: metadata.title, description: metadata.description })} />
@@ -27,7 +30,9 @@ export default async function ClosuresPage() {
       <p className="answer-first text-body-md text-secondary mt-3 max-w-3xl leading-relaxed">
         {anyClosure
           ? "A full closure is reported on at least one stretch of this corridor right now. The closed stretches are listed first, in the posting agency's own words."
-          : "No full closure is reported on any stretch of this corridor right now. Each stretch below carries its live verdict, so a closure appears here the moment it is posted."}
+          : anyUnread
+            ? "At least one stretch of this corridor could not be read right now, so this page cannot confirm that I-15 is free of full closures. Each stretch below shows its own status; check the official source before you drive."
+            : "No full closure is reported on any stretch of this corridor right now. Each stretch below carries its live verdict, so a closure appears here the moment it is posted."}
       </p>
       <p className="text-sm text-secondary mt-2">{SITE.dataCredit}</p>
       <div className="grid gap-4 mt-7">

@@ -14,6 +14,10 @@ export const metadata = {
 
 export default async function LiveFeedPage() {
   const statuses = await Promise.all(CORRIDORS.map((c) => getCorridorStatus(statusCorridor(c))));
+  // Fail closed (Dec 4, 2026): a failed read leaves events empty with
+  // live false, so an empty stream only means "no events" when every
+  // stretch was read.
+  const anyUnread = statuses.some((s) => !s.live);
   const allEvents = statuses.flatMap((s, i) => s.events.map((e) => ({ e: cleanEvent(e), corridor: CORRIDORS[i] })));
   return (
     <main className="px-container-padding-mobile md:px-container-padding-desktop pb-20 md:pb-12">
@@ -39,6 +43,11 @@ export default async function LiveFeedPage() {
                 <p className="text-sm text-secondary leading-relaxed">{e.comment}</p>
               </div>
             ))}
+          </div>
+        ) : anyUnread ? (
+          <div className="glass-card rounded-2xl p-4 text-sm text-secondary leading-relaxed">
+            The live feed for at least one stretch is not answering right now, so events there cannot be shown. Check
+            Nevada 511 or Caltrans QuickMap before you drive.
           </div>
         ) : (
           <div className="glass-card rounded-2xl p-4 text-sm text-secondary leading-relaxed">

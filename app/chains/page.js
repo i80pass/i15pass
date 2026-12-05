@@ -35,6 +35,10 @@ export default async function ChainsPage() {
   const statuses = await Promise.all(CORRIDORS.map((c) => getCorridorStatus(statusCorridor(c))));
   const zones = CORRIDORS.map((c, i) => ({ corridor: c, status: statuses[i] }));
   const anyChains = zones.some((z) => z.status.live && z.status.traction?.inEffect && z.status.traction?.kind !== "wind");
+  // Fail closed (Dec 4, 2026): a zone whose feed did not answer has
+  // live false, so "no chain control on any zone" is only true when
+  // every zone was read.
+  const anyUnread = zones.some((z) => !z.status.live);
   return (
     <main className="px-container-padding-mobile md:px-container-padding-desktop pb-20 md:pb-12">
       <JsonLd data={webPageSchema({ path: "/chains", title: metadata.title, description: metadata.description })} />
@@ -42,6 +46,8 @@ export default async function ChainsPage() {
       <p className="answer-first text-body-md text-secondary mt-3 max-w-3xl leading-relaxed">
         {anyChains
           ? "A chain control or chain restriction is posted on at least one zone of I-15 right now. The zones below carry the live posting for each stretch, in the posting agency's own words."
+          : anyUnread
+          ? "Chain status could not be read for every zone of I-15 right now, so this page cannot say that none is posted. Each zone below shows its live posting, or says plainly when its feed is not answering. Check the official source before you drive."
           : "No chain control is posted on any zone of I-15 right now. Each zone below carries its live status, so a posting appears here the moment an agency puts one up."}
       </p>
       <p className="text-sm text-secondary mt-2">Live data: Caltrans for Cajon Pass, Nevada 511 for the Nevada zones.</p>

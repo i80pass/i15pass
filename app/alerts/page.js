@@ -16,7 +16,8 @@ export default async function AlertsPage() {
   const ndotAlerts = await getAlerts();
   const watchTowns = TOWNS.filter((t) => ["las-vegas", "mesquite", "barstow", "st-george"].includes(t.slug));
   const nws = await Promise.all(watchTowns.map(async (t) => ({ town: t, alerts: await getWeatherAlerts(t) })));
-  const nwsWith = nws.filter((x) => x.alerts.length);
+  const nwsWith = nws.filter((x) => x.alerts?.length);
+  const nwsUnread = nws.some((x) => x.alerts === null);
   return (
     <main className="px-container-padding-mobile md:px-container-padding-desktop pb-20 md:pb-12">
       <JsonLd data={webPageSchema({ path: "/alerts", title: metadata.title, description: metadata.description })} />
@@ -41,8 +42,8 @@ export default async function AlertsPage() {
           </div>
         ) : (
           <div className="glass-card rounded-2xl p-4 text-sm text-secondary leading-relaxed">
-            No Nevada 511 alerts are showing right now. When NDOT posts an alert that touches this corridor, it
-            appears here.
+            Nevada 511 alerts could not be read here, so this list is unknown, not empty. Road events for
+            I-15 are on the <a href="/live-feed" className="underline">live feed</a> page.
           </div>
         )}
         <p className="text-xs text-secondary mt-2">{SITE.dataCreditShort}</p>
@@ -59,6 +60,12 @@ export default async function AlertsPage() {
                 </div>
               ))
             )}
+          </div>
+        ) : nwsUnread ? (
+          <div className="glass-card rounded-2xl p-4 text-sm text-secondary leading-relaxed">
+            The National Weather Service alert feed could not be read for{" "}
+            {nws.filter((x) => x.alerts === null).map((x) => x.town.name).join(", ")}. Warnings there are unknown
+            right now, not clear. Check weather.gov before you drive.
           </div>
         ) : (
           <div className="glass-card rounded-2xl p-4 text-sm text-secondary leading-relaxed">

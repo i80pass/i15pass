@@ -159,7 +159,12 @@ async function SummitWeather({ corridor }) {
   return (
     <section className="mt-8">
       <h2 className="text-xl font-bold text-on-surface mb-3">Weather at {corridor.weatherPoint.label}</h2>
-      {alerts.length > 0 && (
+      {alerts === null && (
+        <div className="glass-card rounded-2xl p-4 mb-3 text-sm text-secondary leading-relaxed">
+          The National Weather Service alert feed could not be read. Warnings here are unknown, not clear.
+        </div>
+      )}
+      {alerts?.length > 0 && (
         <div className="space-y-2 mb-3">
           {alerts.map((a, i) => (
             <div key={i} className="rounded-2xl bg-error text-on-error px-4 py-3">
@@ -354,7 +359,12 @@ async function TownPage({ town }) {
       <h1 className="text-display-lg-mobile md:text-display-lg text-on-surface">{town.name} weather</h1>
       <p className="text-sm text-secondary mt-2">Elevation about {town.elevation.toLocaleString()} feet | Forecast: National Weather Service</p>
 
-      {alerts.length > 0 && (
+      {alerts === null && (
+        <div className="mt-5 glass-card rounded-2xl p-4 text-sm text-secondary leading-relaxed">
+          The National Weather Service alert feed could not be read. Warnings for {town.name} are unknown, not clear.
+        </div>
+      )}
+      {alerts?.length > 0 && (
         <div className="mt-5 space-y-2">
           {alerts.map((a, i) => (
             <div key={i} className="rounded-2xl bg-error text-on-error px-4 py-3">

@@ -45,7 +45,7 @@ export default async function LiveFeedPage() {
           <div className="glass-card rounded-2xl divide-y divide-outline-variant/20 overflow-hidden">
             {allEvents.slice(0, 30).map(({ e, corridor }, i) => (
               <div key={i} className="px-4 py-3">
-                <p className="text-sm font-bold text-on-surface">{corridor.routeLabel} {corridor.name} : {e.type}{e.fullClosure ? " : FULL CLOSURE" : ""}</p>
+                <p className="text-sm font-bold text-on-surface">{corridor.routeLabel} {corridor.name} : {e.type}{e.closureLabel ? ` : ${e.closureLabel}` : ""}</p>
                 <p className="text-sm text-secondary leading-relaxed">{e.comment}</p>
               </div>
             ))}

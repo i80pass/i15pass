@@ -87,7 +87,7 @@ function EventList({ events, agency, credit }) {
         {cleaned.slice(0, 10).map((e, i) => (
           <div key={i} className="px-4 py-3">
             <p className="text-sm font-bold text-on-surface">
-              {e.type}{e.fullClosure ? " : FULL CLOSURE" : ""}
+              {e.type}{e.closureLabel ? ` : ${e.closureLabel}` : ""}
             </p>
             <p className="text-sm text-secondary leading-relaxed">{e.comment}</p>
           </div>

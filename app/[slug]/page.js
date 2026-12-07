@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NO_STATUS_TEXT } from "@/lib/segment-status-text";
 import { notFound } from "next/navigation";
 import StatusBanner from "@/components/StatusBanner";
 import CameraGrid from "@/components/CameraGrid";
@@ -107,7 +108,7 @@ function SegmentsList({ segments, agency, credit }) {
           <div key={i} className="px-4 py-3">
             <p className="text-sm font-bold text-on-surface">{s.LocationDescription || s.RoadwayName}</p>
             <p className="text-sm text-secondary leading-relaxed">
-              {s.statusText || "No special posting"}{s.secondary?.length ? ` | ${s.secondary.join("; ")}` : ""}
+              {s.statusText || NO_STATUS_TEXT}{s.secondary?.length ? ` | ${s.secondary.join("; ")}` : ""}
             </p>
           </div>
         ))}

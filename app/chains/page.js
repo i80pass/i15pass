@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NO_STATUS_TEXT } from "@/lib/segment-status-text";
 import JsonLd from "@/components/JsonLd";
 import StatusBanner from "@/components/StatusBanner";
 import { SITE } from "@/lib/site-config";
@@ -68,7 +69,7 @@ export default async function ChainsPage() {
               <div className="mt-3 space-y-2">
                 {status.segments.slice(0, 4).map((s, i) => (
                   <p key={i} className="text-sm text-secondary leading-relaxed">
-                    <strong className="text-on-surface">{s.LocationDescription || s.RoadwayName}:</strong> {s.statusText || "No special posting"}
+                    <strong className="text-on-surface">{s.LocationDescription || s.RoadwayName}:</strong> {s.statusText || NO_STATUS_TEXT}
                     {s.secondary?.length ? ` | ${s.secondary.join("; ")}` : ""}
                   </p>
                 ))}

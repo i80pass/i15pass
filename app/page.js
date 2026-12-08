@@ -94,6 +94,17 @@ export default async function HomePage() {
           each posted phrase requires, next to the live postings for every stretch of this corridor.
         </p>
         <Link href={SITE.lawPath} className="inline-block mt-3 text-sm font-bold text-primary">Read the Nevada rules page</Link>
+        {/* Crawl paths (freeze end plan step 1, B-188, staged Dec 6, 2026,
+        applied after the Dec 10 freeze): Google had no record of /chains
+        or /closures on Dec 5 (inspect_urls), and the homepage body linked
+        neither. */}
+        <p className="text-sm md:text-base text-secondary leading-relaxed mt-3">
+          For the postings themselves, the{" "}
+          <Link href="/chains" className="font-bold text-primary">I-15 chain control page</Link>{" "}
+          reads Caltrans at Cajon Pass and Nevada 511 zone by zone, and the{" "}
+          <Link href="/closures" className="font-bold text-primary">I-15 road closures page</Link>{" "}
+          lists current full closures from both agencies.
+        </p>
       </section>
 
       <section className="mt-12">

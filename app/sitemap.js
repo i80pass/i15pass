@@ -8,8 +8,10 @@ import { getAllCaltransCameras } from "@/lib/caltrans";
 // The sitemap lists every indexable page. Embed routes are deliberately
 // excluded: they are noindex partner widgets (the idahopass lesson, where
 // noindex embed routes shipped in the sitemap).
+// No lastModified (Dec 5, 2026, CONTENT track, B-143): every URL used to
+// carry the time the sitemap was generated, a lastmod that is never
+// accurate and that Google learns to ignore. Same as i80pass.
 export default function sitemap() {
-  const now = new Date();
   const paths = [
     "/",
     "/live-feed",
@@ -35,7 +37,6 @@ export default function sitemap() {
   ];
   return paths.map((p) => ({
     url: `${SITE.baseUrl}${p}`,
-    lastModified: now,
     changeFrequency: p === "/" ? "hourly" : "daily",
     priority: p === "/" ? 1 : 0.7,
   }));

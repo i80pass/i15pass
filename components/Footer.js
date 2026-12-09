@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NEIGHBORS, NETWORK, networkUrl } from "@/lib/network";
 import { SITE } from "@/lib/site-config";
 import { CORRIDORS } from "@/lib/corridors";
 import { TOWNS } from "@/lib/towns";
@@ -45,6 +46,8 @@ export default function Footer() {
             <li><Link href="/for-media" className="hover:text-white">For news and radio</Link></li>
             <li><Link href="/about" className="hover:text-white">About</Link></li>
             <li><Link href="/privacy" className="hover:text-white">Privacy</Link></li>
+            <li><Link href="/terms" className="hover:text-white">Terms of Use</Link></li>
+            <li><Link href="/contact" className="hover:text-white">Contact</Link></li>
             <li><Link href="/site-map" className="hover:text-white">Sitemap</Link></li>
           </ul>
         </nav>
@@ -56,26 +59,16 @@ export default function Footer() {
       </div>
       <div className="px-container-padding-mobile md:px-container-padding-desktop pb-6">
         <div className="border-t border-white/10 pt-4">
-          <p className="text-center text-[11px] font-bold uppercase tracking-[0.13em] text-white/40 mb-3">Our pass network</p>
-          <div className="grid grid-cols-2 gap-x-8 max-w-[318px] mx-auto">
-            <a href="https://i80pass.com" className="block text-[13px] leading-5 py-1.5 text-white/50 hover:text-white transition-colors border-b border-white/10 [&:nth-last-child(-n+2)]:border-b-0">i80pass.com</a>
-            <a href="https://i90live.com" className="block text-[13px] leading-5 py-1.5 text-white/50 hover:text-white transition-colors border-b border-white/10 [&:nth-last-child(-n+2)]:border-b-0">i90live.com</a>
-            <a href="https://i5pass.com" className="block text-[13px] leading-5 py-1.5 text-white/50 hover:text-white transition-colors border-b border-white/10 [&:nth-last-child(-n+2)]:border-b-0">i5pass.com</a>
-            <a href="https://idahopass.com" className="block text-[13px] leading-5 py-1.5 text-white/50 hover:text-white transition-colors border-b border-white/10 [&:nth-last-child(-n+2)]:border-b-0">idahopass.com</a>
-            <a href="https://us2pass.com" className="block text-[13px] leading-5 py-1.5 text-white/50 hover:text-white transition-colors border-b border-white/10 [&:nth-last-child(-n+2)]:border-b-0">us2pass.com</a>
-            <a href="https://wasatchpasses.com" className="block text-[13px] leading-5 py-1.5 text-white/50 hover:text-white transition-colors border-b border-white/10 [&:nth-last-child(-n+2)]:border-b-0">wasatchpasses.com</a>
-            <a href="https://grapevinepass.com" className="block text-[13px] leading-5 py-1.5 text-white/50 hover:text-white transition-colors border-b border-white/10 [&:nth-last-child(-n+2)]:border-b-0">grapevinepass.com</a>
-            <a href="https://bigbearroads.com" className="block text-[13px] leading-5 py-1.5 text-white/50 hover:text-white transition-colors border-b border-white/10 [&:nth-last-child(-n+2)]:border-b-0">bigbearroads.com</a>
-            <a href="https://395live.com" className="block text-[13px] leading-5 py-1.5 text-white/50 hover:text-white transition-colors border-b border-white/10 [&:nth-last-child(-n+2)]:border-b-0">395live.com</a>
-            <a href="https://mammothpass.com" className="block text-[13px] leading-5 py-1.5 text-white/50 hover:text-white transition-colors border-b border-white/10 [&:nth-last-child(-n+2)]:border-b-0">mammothpass.com</a>
-            <a href="https://coquihallalive.com" className="block text-[13px] leading-5 py-1.5 text-white/50 hover:text-white transition-colors border-b border-white/10 [&:nth-last-child(-n+2)]:border-b-0">coquihallalive.com</a>
-            <a href="https://i17pass.com" className="block text-[13px] leading-5 py-1.5 text-white/50 hover:text-white transition-colors border-b border-white/10 [&:nth-last-child(-n+2)]:border-b-0">i17pass.com</a>
-            <a href="https://thruwaypass.com" className="block text-[13px] leading-5 py-1.5 text-white/50 hover:text-white transition-colors border-b border-white/10 [&:nth-last-child(-n+2)]:border-b-0">thruwaypass.com</a>
-            <a href="https://i40pass.com" className="block text-[13px] leading-5 py-1.5 text-white/50 hover:text-white transition-colors border-b border-white/10 [&:nth-last-child(-n+2)]:border-b-0">i40pass.com</a>
-            <a href="https://i70pass.com" className="block text-[13px] leading-5 py-1.5 text-white/50 hover:text-white transition-colors border-b border-white/10 [&:nth-last-child(-n+2)]:border-b-0">i70pass.com</a>
-            <a href="https://i77pass.com" className="block text-[13px] leading-5 py-1.5 text-white/50 hover:text-white transition-colors border-b border-white/10 [&:nth-last-child(-n+2)]:border-b-0">i77pass.com</a>
-            <a href="https://whitepasslive.com" className="block text-[13px] leading-5 py-1.5 text-white/50 hover:text-white transition-colors border-b border-white/10 [&:nth-last-child(-n+2)]:border-b-0">whitepasslive.com</a>
-            <a href="https://rogerspasslive.com" className="block text-[13px] leading-5 py-1.5 text-white/50 hover:text-white transition-colors border-b border-white/10 [&:nth-last-child(-n+2)]:border-b-0">rogerspasslive.com</a>
+          <p className="text-center text-[11px] font-bold uppercase tracking-[0.13em] text-white/40 mb-3">Next over</p>
+          <div className="max-w-[318px] mx-auto">
+            {NEIGHBORS.map((n) => (
+              <a key={n.host} href={networkUrl(n.host)} className="block text-[13px] leading-5 py-1.5 text-white/50 hover:text-white transition-colors border-b border-white/10">
+                {n.host}: {n.label}
+              </a>
+            ))}
+            <Link href="/network" className="block text-[13px] leading-5 py-1.5 text-white/50 hover:text-white transition-colors">
+              One of {NETWORK.length} road status sites
+            </Link>
           </div>
         </div>
       </div>

@@ -31,12 +31,6 @@ export default async function CamerasPage() {
           <StatusBanner corridor={corridor} status={status} heading="Cajon Pass right now" />
         </div>
       )}
-      <p className="answer-first text-body-md text-secondary mt-5 max-w-3xl leading-relaxed">
-        All {cameras.length} Caltrans cameras on I-15 through Cajon Pass, in driving order from the high desert
-        at Hesperia down the grade to Devore. Tap any camera for its own page, with the live pass verdict and
-        its neighbors in the strip. These are California cameras only: this site carries no Nevada camera
-        images, by NDOT policy.
-      </p>
       <section className="mt-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           {cameras.map((cam) => (
@@ -50,6 +44,12 @@ export default async function CamerasPage() {
             </Link>
           ))}
         </div>
+        <p className="answer-first text-body-md text-secondary mt-5 max-w-3xl leading-relaxed">
+          All {cameras.length} Caltrans cameras on I-15 through Cajon Pass, in driving order from the high desert
+          at Hesperia down the grade to Devore. Tap any camera for its own page, with the live pass verdict and
+          its neighbors in the strip. These are California cameras only: this site carries no Nevada camera
+          images, by NDOT policy.
+        </p>
       </section>
       <section className="mt-10 max-w-3xl space-y-4">
         <h2 className="text-xl md:text-2xl font-bold text-on-surface">Which camera should I check first?</h2>

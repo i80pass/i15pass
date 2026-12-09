@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import StatusBanner from "@/components/StatusBanner";
 import FaqBlock from "@/components/FaqBlock";
 import StormAlerts from "@/components/StormAlerts";
@@ -24,22 +25,50 @@ const HOME_FAQS = [
   { q: "What is the worst drive on this corridor?", a: "The Sunday afternoon drive southbound out of Las Vegas toward California is the corridor's famous queue, stacking back from the state line through Primm toward Jean, with Friday afternoon northbound into Las Vegas as the busy runner up. The Las Vegas to Los Angeles page tracks that drive with live verdicts for every stretch it crosses." },
 ];
 
-export default async function HomePage() {
+// SPEED (Dec 9, 2026): the H1 is the largest element in the first screen
+// and needs no feed, so it renders in the first flush instead of waiting
+// for every live read (PageSpeed mobile Dec 9, S-489: score 79, LCP
+// 3.76 s). Everything that reads the feeds, from the verdict boxes down,
+// streams in under it in the same order as before; until it lands, a
+// skeleton holds more than a screen (the loading.js guard), so nothing in
+// view shifts. The verdicts, their reads and their fail closed rules are
+// unchanged; no verdict renders before its read.
+export default function HomePage() {
+  return (
+    <main className="px-container-padding-mobile md:px-container-padding-desktop pb-20 md:pb-12">
+      <h1 className="text-display-lg-mobile md:text-display-lg text-on-surface max-w-3xl">
+        I-15 road conditions, live: Las Vegas to both state lines
+      </h1>
+
+      <Suspense fallback={<HomeBodySkeleton />}>
+        <HomeBody />
+      </Suspense>
+    </main>
+  );
+}
+
+function HomeBodySkeleton() {
+  return (
+    <div style={{ minHeight: "120vh" }} className="mt-6">
+      <div className="glass-card rounded-2xl p-5 animate-pulse">
+        <p className="text-sm font-bold text-secondary">Reading the live feed from Nevada 511…</p>
+      </div>
+    </div>
+  );
+}
+
+async function HomeBody() {
   const statuses = await Promise.all(CORRIDORS.map((c) => getCorridorStatus(statusCorridor(c))));
   const anyClosed = statuses.some((s) => s.live && s.closed);
 
   return (
-    <main className="px-container-padding-mobile md:px-container-padding-desktop pb-20 md:pb-12">
+    <>
       <JsonLd data={[
         webSiteSchema(),
         webPageSchema({ path: "/", title: metadata.title, description: metadata.description }),
         faqSchema(HOME_FAQS),
         ...CORRIDORS.map((c, i) => roadConditionSchema(c, statuses[i])),
       ]} />
-
-      <h1 className="text-display-lg-mobile md:text-display-lg text-on-surface max-w-3xl">
-        I-15 road conditions, live: Las Vegas to both state lines
-      </h1>
 
       {/* Verdict first, the master order: the colored verdict boxes lead,
           directly under the H1; the intro paragraph and credit follow. */}
@@ -134,7 +163,7 @@ export default async function HomePage() {
       {/* Ad slot 2 of 2: lower page, above the footer.
           Renders nothing until AdSense is activated (AdSlot gate). */}
       <AdSlot slot="lowerPage" />
-    </main>
+    </>
   );
 }
 

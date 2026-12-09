@@ -18,7 +18,10 @@ function check(name, ok) { console.log(`${ok ? "PASS" : "FAIL"} ${name}`); if (!
 
 // Load lib/caltrans.js without its JSON camera snapshot import.
 const src = readFileSync(join(root, "lib/caltrans.js"), "utf8")
-  .replace(/import snapshot from "\.\/caltrans-cameras\.json";/, "const snapshot = [];");
+  .replace(/import snapshot from "\.\/caltrans-cameras\.json";/, "const snapshot = [];")
+  // The copy runs from a temp folder: point the refresh ahead helper
+  // (SPEED, Dec 9, 2026) at the real file.
+  .replace(/from "\.\/refresh-ahead";/, `from ${JSON.stringify(pathToFileURL(join(root, "lib/refresh-ahead.js")).href)};`);
 const cajon = { slug: "cajon-pass", bbox: { south: 34.19, north: 34.44, west: -117.5, east: -117.36 } };
 const filler = (n) => Array.from({ length: n }, () => ({}));
 function ccBody(status) {

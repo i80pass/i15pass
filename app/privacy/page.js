@@ -30,6 +30,7 @@ export default function PrivacyPage() {
           We measure the site with Google Analytics: the pages viewed, the device and browser, the referring site and
           a rough location taken from the IP address. We use it to see which pages drivers rely on and whether the
           site loads quickly. We do not sell this data.
+          {" "}To stop Google Analytics from counting your visits on any site, install the{" "}<a href="https://tools.google.com/dlpage/gaoptout" className="text-primary font-semibold hover:underline">Google Analytics opt out browser add-on</a>.
         </p>
         <h2 className="text-lg font-bold text-on-surface pt-2">Ads and cookies</h2>
         <p className={p}>

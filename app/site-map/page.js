@@ -93,7 +93,14 @@ export default function SitemapPage() {
         ]}
       />
 
-      <Section title="Legal" links={[{ href: "/privacy", label: "Privacy" }]} />
+      <Section
+        title="Legal"
+        links={[
+          { href: "/privacy", label: "Privacy" },
+          { href: "/terms", label: "Terms of use" },
+          { href: "/contact", label: "Contact" },
+        ]}
+      />
     </main>
   );
 }

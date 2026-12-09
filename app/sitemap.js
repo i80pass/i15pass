@@ -28,6 +28,8 @@ export default function sitemap() {
     "/for-media",
     "/about",
     "/privacy",
+    "/terms",
+    "/contact",
     SITE.lawPath,
     "/las-vegas-strip-camera-tour",
     ...CORRIDORS.map((c) => `/${c.slug}`),

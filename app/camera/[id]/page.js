@@ -66,12 +66,33 @@ export default async function CameraDetailPage({ params }) {
       </div>
       <figure className="glass-card rounded-2xl overflow-hidden mt-8">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={cam.views[0].url} alt={`I-15 traffic camera at ${cam.location} in Cajon Pass, California, showing current road conditions`} width="640" height="480" className="w-full aspect-[4/3] object-cover bg-surface-container" />
+        <img src={cam.views[0].url} alt={`I-15 traffic camera at ${cam.location} in Cajon Pass, California, showing current road conditions`} width="640" height="480" loading="eager" fetchPriority="high" className="w-full aspect-[4/3] object-cover bg-surface-container" />
         <figcaption className="p-4 text-sm text-secondary leading-relaxed">
           Live still from the Caltrans CCTV camera at {cam.location} on I-15 in Cajon Pass. Stills refresh with
           the state feed; in fast weather the corridor verdict above is the authority. Camera image: Caltrans.
         </figcaption>
       </figure>
+      {/* LAYOUT.md type 3 (PARITY, Dec 10, 2026), as i80pass /cameras/[slug]:
+          H1, status bar with its stamp, the still, then the nearest cameras
+          on the corridor; the camera notes and the previous and next links
+          come after the grid. */}
+      {neighbors.length > 0 && (
+        <section className="mt-8">
+          <h2 className="text-xl font-bold text-on-surface mb-3">Neighboring cameras in the strip</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            {neighbors.map((n) => (
+              <Link key={n.id} href={`/camera/${n.views[0].id}`} className="glass-card rounded-2xl overflow-hidden block">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={n.views[0].url} alt={`${n.location} live still`} loading="lazy" width="320" height="240" className="w-full aspect-[4/3] object-cover bg-surface-container" />
+                <div className="p-3">
+                  <p className="text-sm font-bold text-on-surface leading-snug">{n.location}</p>
+                  <p className="text-xs text-secondary mt-0.5">I-15 | Live still, Caltrans</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
       <div className="mt-8 space-y-4 max-w-3xl">
         <p className="text-sm md:text-base text-secondary leading-relaxed">
           This is camera {idx + 1} of {cameras.length} on the Cajon Pass strip, listed in driving order from
@@ -97,23 +118,6 @@ export default async function CameraDetailPage({ params }) {
         <Link href="/cameras" className="btn-nav-dark px-4 py-2 rounded-full text-sm font-semibold">All Cajon Pass cameras</Link>
         <Link href="/cajon-pass" className="btn-nav-dark px-4 py-2 rounded-full text-sm font-semibold">Cajon Pass conditions</Link>
       </div>
-      {neighbors.length > 0 && (
-        <section className="mt-10">
-          <h2 className="text-xl font-bold text-on-surface mb-3">Neighboring cameras in the strip</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            {neighbors.map((n) => (
-              <Link key={n.id} href={`/camera/${n.views[0].id}`} className="glass-card rounded-2xl overflow-hidden block">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={n.views[0].url} alt={`${n.location} live still`} loading="lazy" width="320" height="240" className="w-full aspect-[4/3] object-cover bg-surface-container" />
-                <div className="p-3">
-                  <p className="text-sm font-bold text-on-surface leading-snug">{n.location}</p>
-                  <p className="text-xs text-secondary mt-0.5">I-15 | Live still, Caltrans</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
     </main>
   );
 }

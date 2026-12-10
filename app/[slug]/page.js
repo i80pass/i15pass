@@ -348,7 +348,14 @@ async function CorridorPage({ corridor }) {
 async function TownPage({ town }) {
   const [weather, alerts] = await Promise.all([getTownWeather(town), getWeatherAlerts(town)]);
   const corridors = CORRIDORS.filter((c) => town.corridors.includes(c.slug));
-  const statuses = await Promise.all(corridors.map((c) => getCorridorStatus(statusCorridor(c))));
+  // LAYOUT.md type 9 (PARITY, Dec 9, 2026): the cameras of the town's first
+  // corridor sit straight under the bars, camera rule applied. A failed
+  // camera read shows no grid, never a stand in photo.
+  const primary = CORRIDORS.find((c) => c.slug === town.corridors[0]);
+  const [statuses, cameras] = await Promise.all([
+    Promise.all(corridors.map((c) => getCorridorStatus(statusCorridor(c)))),
+    primary ? getCorridorCameras(primary).catch(() => []) : Promise.resolve([]),
+  ]);
   const tz = town.state === "UT" ? "America/Denver" : "America/Los_Angeles";
   const today = weather?.periods?.[0];
   return (
@@ -360,20 +367,25 @@ async function TownPage({ town }) {
       <h1 className="text-display-lg-mobile md:text-display-lg text-on-surface">{town.name} weather</h1>
       <p className="text-sm text-secondary mt-2">Elevation about {town.elevation.toLocaleString()} feet | Forecast: National Weather Service</p>
 
-      {alerts === null && (
-        <div className="mt-5 glass-card rounded-2xl p-4 text-sm text-secondary leading-relaxed">
-          The National Weather Service alert feed could not be read. Warnings for {town.name} are unknown, not clear.
-        </div>
-      )}
-      {alerts?.length > 0 && (
-        <div className="mt-5 space-y-2">
-          {alerts.map((a, i) => (
-            <div key={i} className="rounded-2xl bg-error text-on-error px-4 py-3">
-              <p className="font-bold text-sm">{a.event}</p>
-              <p className="text-sm">{a.headline}</p>
-            </div>
-          ))}
-        </div>
+      <div className="grid gap-4 mt-5">
+        {corridors.map((c, i) => (
+          <StatusBanner key={c.slug} corridor={c} status={statuses[i]} href={`/${c.slug}`} />
+        ))}
+      </div>
+
+      {cameras.length > 0 && (
+        <section className="mt-8" aria-label={`${town.name} cameras`}>
+          <CameraGrid cameras={cameras.length > 5 ? cameras.slice(0, 3) : cameras} />
+          {cameras.length > 5 && (
+            <Link
+              href="/cameras"
+              className="mt-3 flex items-center justify-center gap-2 w-full py-3 rounded-xl btn-nav-dark text-sm font-bold uppercase tracking-wide active:scale-[0.98] transition-transform"
+            >
+              <span className="material-symbols-outlined text-[18px]">videocam</span>
+              SEE ALL WEBCAMS
+            </Link>
+          )}
+        </section>
       )}
 
       <section className="mt-6 glass-card rounded-2xl p-4 md:p-5">
@@ -386,7 +398,7 @@ async function TownPage({ town }) {
           </>
         ) : (
           <p className="answer-first text-body-md text-secondary leading-relaxed">
-            The National Weather Service forecast for {town.name} is not loading right now. The corridor verdicts below
+            The National Weather Service forecast for {town.name} is not loading right now. The corridor verdicts above
             are the live part of this page; check weather.gov for the forecast until it returns.
           </p>
         )}
@@ -403,19 +415,6 @@ async function TownPage({ town }) {
         )}
       </section>
 
-      <div className="grid gap-4 mt-6">
-        {corridors.map((c, i) => (
-          <StatusBanner key={c.slug} corridor={c} status={statuses[i]} href={`/${c.slug}`} />
-        ))}
-      </div>
-
-      <div className="mt-9 space-y-4 max-w-3xl">
-        {town.body.map((p, i) => (
-          <p key={i} className="text-sm md:text-base text-secondary leading-relaxed">{p}</p>
-        ))}
-        <p className="text-sm md:text-base text-secondary leading-relaxed"><strong className="text-on-surface">Getting around:</strong> {town.driveNote}</p>
-      </div>
-
       {weather?.periods?.length > 1 && (
         <section className="mt-9">
           <h2 className="text-xl font-bold text-on-surface mb-3">The week ahead in {town.name}</h2>
@@ -429,6 +428,29 @@ async function TownPage({ town }) {
           </div>
         </section>
       )}
+      {alerts === null && (
+        <div className="mt-6 glass-card rounded-2xl p-4 text-sm text-secondary leading-relaxed">
+          The National Weather Service alert feed could not be read. Warnings for {town.name} are unknown, not clear.
+        </div>
+      )}
+      {alerts?.length > 0 && (
+        <div className="mt-6 space-y-2">
+          {alerts.map((a, i) => (
+            <div key={i} className="rounded-2xl bg-error text-on-error px-4 py-3">
+              <p className="font-bold text-sm">{a.event}</p>
+              <p className="text-sm">{a.headline}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="mt-9 space-y-4 max-w-3xl">
+        {town.body.map((p, i) => (
+          <p key={i} className="text-sm md:text-base text-secondary leading-relaxed">{p}</p>
+        ))}
+        <p className="text-sm md:text-base text-secondary leading-relaxed"><strong className="text-on-surface">Getting around:</strong> {town.driveNote}</p>
+      </div>
+
     </main>
   );
 }

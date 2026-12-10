@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { NO_STATUS_TEXT } from "@/lib/segment-status-text";
 import { notFound } from "next/navigation";
-import StatusBanner from "@/components/StatusBanner";
+import StatusBanner, { StatusBannerNotes } from "@/components/StatusBanner";
 import CameraGrid from "@/components/CameraGrid";
 import FaqBlock from "@/components/FaqBlock";
 import AdSlot from "@/components/AdSlot";
@@ -276,7 +276,7 @@ async function CorridorPage({ corridor }) {
       <p className="text-label-md text-primary font-bold uppercase tracking-wide">{corridor.routeLabel} | {corridor.fromTo}</p>
       <h1 className="text-display-lg-mobile md:text-display-lg text-on-surface mt-1">{corridor.name} road conditions</h1>
       <div className="mt-5">
-        <StatusBanner corridor={corridor} status={status} heading={`${corridor.name} right now`} />
+        <StatusBanner corridor={corridor} status={status} heading={`${corridor.name} right now`} notes={false} />
       </div>
       {cameras.length > 0 && (
         <section className="mt-8">
@@ -289,6 +289,8 @@ async function CorridorPage({ corridor }) {
           <CameraGrid cameras={cameras.slice(0, cameras.length > 5 ? 3 : 6)} />
         </section>
       )}
+      {/* LAYOUT.md (Dec 10, 2026): coverage note and corridor links after the cameras. */}
+      <StatusBannerNotes corridor={corridor} />
 
       {/* Ad slot 1 of 2: below the webcams.
           Renders nothing until AdSense is activated (AdSlot gate). */}

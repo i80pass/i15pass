@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import JsonLd from "@/components/JsonLd";
-import StatusBanner from "@/components/StatusBanner";
+import StatusBanner, { StatusBannerNotes } from "@/components/StatusBanner";
 import { getCorridor } from "@/lib/corridors";
 import { getCorridorStatus } from "@/lib/ndot";
 import { getAllCaltransCameras } from "@/lib/caltrans";
@@ -62,7 +62,7 @@ export default async function CameraDetailPage({ params }) {
       <p className="text-label-md text-primary font-bold uppercase tracking-wide">I-15 | Cajon Pass camera {idx + 1} of {cameras.length}</p>
       <h1 className="text-display-lg-mobile md:text-display-lg text-on-surface mt-1">{cam.location}</h1>
       <div className="mt-5">
-        <StatusBanner corridor={corridor} status={status} heading="Cajon Pass right now" />
+        <StatusBanner corridor={corridor} status={status} heading="Cajon Pass right now" notes={false} />
       </div>
       <figure className="glass-card rounded-2xl overflow-hidden mt-8">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -93,6 +93,7 @@ export default async function CameraDetailPage({ params }) {
           </div>
         </section>
       )}
+      <StatusBannerNotes corridor={corridor} />
       <div className="mt-8 space-y-4 max-w-3xl">
         <p className="text-sm md:text-base text-secondary leading-relaxed">
           This is camera {idx + 1} of {cameras.length} on the Cajon Pass strip, listed in driving order from

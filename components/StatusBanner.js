@@ -11,7 +11,10 @@ import { statusSentence } from "@/lib/ndot";
 // and comparison pages so the verdict reads the same everywhere, the
 // way the master does it. (Before Nov 14, 2026 this was a text card
 // with small status chips; the network standard is the colored box.)
-export default function StatusBanner({ corridor, status, heading, href = null }) {
+// notes={false} (corridor and camera pages, LAYOUT.md, Dec 10, 2026) leaves
+// the coverage note and the link row out of the banner so the cameras sit
+// right under the stamp; the page renders StatusBannerNotes after them.
+export default function StatusBanner({ corridor, status, heading, href = null, notes = true }) {
   const sentence = statusSentence(corridor, status);
   const updated = status.updatedAt
     ? new Date(status.updatedAt * 1000).toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
@@ -61,6 +64,14 @@ export default function StatusBanner({ corridor, status, heading, href = null })
       <p className="text-[11px] text-secondary mt-2 font-mono uppercase tracking-wide">
         {corridor.dataCreditShort || SITE.dataCreditShort}{updated ? ` | ${corridor.statusSource === "caltrans" ? "Caltrans" : "Nevada 511"} report ${updated} PT` : ""}{verified ? ` | Verified ${verified} PT` : ""}
       </p>
+      {notes && <BannerNotesBody corridor={corridor} />}
+    </section>
+  );
+}
+
+function BannerNotesBody({ corridor }) {
+  return (
+    <>
       {corridor.coverageNote && (
         <p className="text-sm text-secondary leading-relaxed mt-2">{corridor.coverageNote}</p>
       )}
@@ -70,6 +81,16 @@ export default function StatusBanner({ corridor, status, heading, href = null })
           <Link href={SITE.lawPath} className="inline-flex items-center min-h-[48px] text-primary font-semibold">{SITE.lawLabel}</Link>
         )}
       </div>
+    </>
+  );
+}
+
+// The coverage note and the corridor links, for pages that print them
+// below the camera block instead of inside the banner.
+export function StatusBannerNotes({ corridor }) {
+  return (
+    <section className="mt-8">
+      <BannerNotesBody corridor={corridor} />
     </section>
   );
 }

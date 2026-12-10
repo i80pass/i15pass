@@ -3,6 +3,7 @@ import { NO_STATUS_TEXT } from "@/lib/segment-status-text";
 import { notFound } from "next/navigation";
 import StatusBanner, { StatusBannerNotes } from "@/components/StatusBanner";
 import CameraGrid from "@/components/CameraGrid";
+import CameraTour from "@/components/CameraTour";
 import FaqBlock from "@/components/FaqBlock";
 import AdSlot from "@/components/AdSlot";
 import EditorialSections from "@/components/EditorialSections";
@@ -294,6 +295,9 @@ async function CorridorPage({ corridor }) {
             )}
           </div>
           <CameraGrid cameras={cameras.slice(0, cameras.length > 5 ? 3 : 6)} />
+          {/* PARITY (Dec 10, 2026): the i80pass Camera Tour under the
+              webcams, walking every camera on this stretch in driving order. */}
+          <CameraTour cameras={cameras} />
         </section>
       )}
       {/* LAYOUT.md (Dec 10, 2026): coverage note and corridor links after the cameras. */}
@@ -494,6 +498,10 @@ async function RoutePage({ route }) {
           {route.corridors.includes("cajon-pass") && (
             <p className="mt-3 text-sm"><Link href="/cameras" className="font-bold text-primary">See all Cajon Pass cameras</Link></p>
           )}
+          {/* PARITY (Dec 10, 2026): the i80pass Camera Tour under the
+              webcams, walking every camera on the drive's stretches in the
+              route's corridor order, from the same camera read. */}
+          <CameraTour cameras={camSets.flat()} />
         </section>
       )}
       <p className="answer-first text-body-md text-secondary mt-3 max-w-3xl leading-relaxed">{route.intro}</p>

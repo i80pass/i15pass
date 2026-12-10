@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import StatusBanner from "@/components/StatusBanner";
+import CameraGrid from "@/components/CameraGrid";
+import CameraTour from "@/components/CameraTour";
 import FaqBlock from "@/components/FaqBlock";
 import StormAlerts from "@/components/StormAlerts";
 import AdSlot from "@/components/AdSlot";
@@ -9,7 +11,7 @@ import { SITE } from "@/lib/site-config";
 import { CORRIDORS, statusCorridor } from "@/lib/corridors";
 import { TOWNS } from "@/lib/towns";
 import { ROUTES } from "@/lib/routes-data";
-import { getCorridorStatus } from "@/lib/ndot";
+import { getCorridorStatus, getCorridorCameras } from "@/lib/ndot";
 import { webPageSchema, webSiteSchema, faqSchema, roadConditionSchema } from "@/lib/schema";
 
 export const dynamic = "force-dynamic";
@@ -60,7 +62,16 @@ function HomeBodySkeleton() {
 }
 
 async function HomeBody() {
-  const statuses = await Promise.all(CORRIDORS.map((c) => getCorridorStatus(statusCorridor(c))));
+  // Cameras use the same read as the corridor pages (getCorridorCameras):
+  // Caltrans stills only, which today means Cajon Pass. NDOT does not
+  // license its images, so Nevada corridors return none. A failed camera
+  // read shows no camera block, never a stand in photo.
+  const [statuses, camSets] = await Promise.all([
+    Promise.all(CORRIDORS.map((c) => getCorridorStatus(statusCorridor(c)))),
+    Promise.all(CORRIDORS.map((c) => getCorridorCameras(c).catch(() => []))),
+  ]);
+  const seenCams = new Set();
+  const cameras = camSets.flat().filter((cam) => cam && !seenCams.has(cam.id) && seenCams.add(cam.id));
   const anyClosed = statuses.some((s) => s.live && s.closed);
 
   return (
@@ -79,6 +90,32 @@ async function HomeBody() {
           <StatusBanner key={c.slug} corridor={c} status={statuses[i]} href={`/${c.slug}`} />
         ))}
       </div>
+
+      {/* PARITY (Dec 10, 2026): the i80pass homepage order, H1, bars, Live
+          Webcams, Camera Tour, then the first ad. Five or fewer cameras all
+          show; more than five show three, then SEE ALL WEBCAMS. The tour
+          walks every camera above, in driving order. */}
+      {cameras.length > 0 && (
+        <section id="webcams" className="mt-8">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-bold text-on-surface">Live Webcams</h2>
+            <Link href="/cameras" className="text-sm font-bold text-primary active:opacity-70">
+              See all →
+            </Link>
+          </div>
+          <CameraGrid cameras={cameras.length > 5 ? cameras.slice(0, 3) : cameras} />
+          {cameras.length > 5 && (
+            <Link
+              href="/cameras"
+              className="mt-3 flex items-center justify-center gap-2 w-full py-3 rounded-xl btn-nav-dark text-sm font-bold uppercase tracking-wide active:scale-[0.98] transition-transform"
+            >
+              <span className="material-symbols-outlined text-[18px]">videocam</span>
+              SEE ALL WEBCAMS
+            </Link>
+          )}
+          <CameraTour cameras={cameras} />
+        </section>
+      )}
 
       {/* Ad slot 1 of 2: below the webcams.
           Renders nothing until AdSense is activated (AdSlot gate). */}

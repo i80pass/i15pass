@@ -8,7 +8,17 @@
 // measure live traffic. Copy follows the site dash rule: no em dash or
 // en dash characters anywhere.
 import { useEffect, useRef, useState } from "react";
+import { STATELINE_FAQS } from "@/lib/stateline-faqs";
 import "./stateline.css";
+
+// Dec 10, 2026 (Tracy's yes, S-602 item 1; SEO sprint A, C-703): the
+// sample board stays hidden until real numbers connect. With this false
+// the page renders only the parts that are true every day (why it backs
+// up, the weekly pattern, reported holiday ranges, stops, answers). It
+// never shows a sample status such as "I-15 Open" or "flowing, no
+// backup", and no alert form that sends nothing. Turn it on only when
+// the board reads real feeds.
+export const SHOW_SAMPLE_BOARD = false;
 
 const BASE = {
   sb: { normal: { backup: 0, lineSpeed: 74 }, jam: { backup: 18, lineSpeed: 11 } },
@@ -348,6 +358,7 @@ export default function StatelineBoard({ embedded = false }) {
   return (
     <div className="slx">
       {/* ================= STATUS BAR ================= */}
+      {SHOW_SAMPLE_BOARD && (
       <div className={"statusbar" + (isJam && live.backup > 0 ? " jam" : "")}>
         <div className="statusbar-inner">
           <span className="pulse" aria-hidden="true"></span>
@@ -362,6 +373,7 @@ export default function StatelineBoard({ embedded = false }) {
           </div>
         </div>
       </div>
+      )}
 
       <div className="wrap">
         {/* ================= HEADER ================= */}
@@ -374,9 +386,9 @@ export default function StatelineBoard({ embedded = false }) {
           </svg>
           <div style={{ minWidth: 0 }}>
             <TitleTag className="site-title">I-15 Stateline <span className="red">Traffic</span></TitleTag>
-            <div className="site-kicker"><b>The backup, the wait, the cameras</b> · Primm · Year-round</div>
+            <div className="site-kicker">{SHOW_SAMPLE_BOARD ? <><b>The backup, the wait, the cameras</b> · Primm · Year-round</> : <><b>Why it backs up, when, and where to stop</b> · Primm · Year-round</>}</div>
           </div>
-          <button type="button" className="live-chip" onClick={() => liveTick(true)} title="Show a new sample reading"><i></i><span>{refreshTxt}</span> <small>· tap for a new sample</small></button>
+          {SHOW_SAMPLE_BOARD && (<button type="button" className="live-chip" onClick={() => liveTick(true)} title="Show a new sample reading"><i></i><span>{refreshTxt}</span> <small>· tap for a new sample</small></button>)}
         </header>
 
         {/* ================= DIRECTION ================= */}
@@ -396,9 +408,10 @@ export default function StatelineBoard({ embedded = false }) {
             {dir === "nb" ? "Northbound: Los Angeles → Las Vegas " : "Southbound: Las Vegas → Los Angeles "}
             <small>{dir === "nb" ? "Leaving California, heading into Las Vegas." : "Leaving Las Vegas, heading into California."}</small>
           </div>
-          <p className="other-dir">{c.otherDir}</p>
+          {SHOW_SAMPLE_BOARD && (<p className="other-dir">{c.otherDir}</p>)}
         </div>
 
+        {SHOW_SAMPLE_BOARD && (<>
         {/* ================= MAIN READER BOARD ================= */}
         <div className="gantry" aria-label="Stateline backup reader board">
           <div className="gantry-posts" aria-hidden="true"><i></i><i></i></div>
@@ -532,6 +545,7 @@ export default function StatelineBoard({ embedded = false }) {
           </div>
           <p className="chart-note">{chart.note}</p>
         </div>
+        </>)}
 
         {/* ================= WHEN IT BACKS UP ================= */}
         <div className="section-head">
@@ -552,11 +566,12 @@ export default function StatelineBoard({ embedded = false }) {
             {dir === "nb" ? (
               <>Northbound's busy time is <b>Friday afternoon</b>, when California heads to Las Vegas for the weekend. The famous Stateline jam is the other direction, <b>Sunday, heading home to California</b>.</>
             ) : (
-              <>The jam is a <b>Sunday and holiday-Monday</b> story: three Nevada lanes squeeze into two in California, then the agricultural checkpoint near Mountain Pass slows what's left. Reported backups run <b>12 to 26 miles</b> back from the state line. The rest of the week, and all year, this page stays up watching it.</>
+              <>The jam is a <b>Sunday and holiday-Monday</b> story: three Nevada lanes squeeze into two in California, then the agricultural checkpoint near Mountain Pass slows what's left. Reported backups run <b>12 to 26 miles</b> back from the state line.</>
             )}
           </p>
         </div>
 
+        {SHOW_SAMPLE_BOARD && (<>
         {/* ================= SECOND READER BOARD ================= */}
         <div className="section-head">
           <h2>{dir === "nb" ? "Before You Leave California" : "Before You Leave Las Vegas"}</h2>
@@ -580,6 +595,7 @@ export default function StatelineBoard({ embedded = false }) {
             <div className="log-row" key={i}><span className="log-time">{e.t}</span><span>{e.x}</span></div>
           ))}
         </div>
+        </>)}
 
         {/* ================= WHY IT BACKS UP ================= */}
         <div className="section-head">
@@ -644,39 +660,16 @@ export default function StatelineBoard({ embedded = false }) {
           <span>The questions drivers actually ask</span>
         </div>
         <div className="faq">
-          <details open>
-            <summary>How bad is the backup at Stateline right now?</summary>
-            <div className="a">
-              {dir === "sb" && isJam ? (
-                <>Right now: <b>a {live.backup}-mile backup</b> at the state line, adding about <b>2 hours 10 minutes</b>, the full drive to Los Angeles is running near 6 hours 20 minutes. If you can wait, leave after 7 PM; the production board will update as it clears.</>
-              ) : (
-                c.faq
-              )}
-            </div>
-          </details>
-          <details>
-            <summary>Why does I-15 back up at the Nevada to California line?</summary>
-            <div className="a">Two squeezes, back to back. Southbound I-15 drops from <b>three lanes in Nevada to two in California</b> right at Primm, and a few miles later the <b>agricultural inspection station near Mountain Pass</b> slows traffic again. On Sundays and holiday Mondays, when Las Vegas empties toward California, the line can run <b>12 to 26 miles</b>.</div>
-          </details>
-          <details>
-            <summary>When is the worst time to leave Las Vegas?</summary>
-            <div className="a"><b>Sunday and holiday Monday, noon to 6 PM</b>, that is the peak of the build. Leave <b>before 10 AM</b> and you will usually sail through; leave <b>after 7 PM</b> and the line has mostly drained. The hour chart above shows the whole build.</div>
-          </details>
-          <details>
-            <summary>How long is the drive from Las Vegas to Los Angeles today?</summary>
-            <div className="a">Normally about <b>4 hours 10 minutes</b> for the 270 miles. On a bad Sunday, plan on <b>6 to 6.5 hours</b>, the production drive-times board will show the live number next to the normal one, so you can see the damage at a glance.</div>
-          </details>
-          <details>
-            <summary>Is there a way around the Stateline backup?</summary>
-            <div className="a">Honestly, no, not one that helps. The desert alternatives add hours of two-lane driving. If the board says the wait is over an hour, the fastest route is usually <b>staying in Las Vegas a little longer</b> and leaving after it clears. This page tells you when that happens.</div>
-          </details>
-          <details>
-            <summary>What about the other way, Los Angeles to Las Vegas?</summary>
-            <div className="a">Northbound rarely jams at the line. Its busy time is <b>Friday afternoon</b>, when California heads to Las Vegas for the weekend and traffic thickens from Primm into the valley. Flip the direction switch at the top and this whole page, board, times, cameras, turns around with you.</div>
-          </details>
+          {STATELINE_FAQS.map((f, i) => (
+            <details key={f.q} open={i === 0}>
+              <summary>{f.q}</summary>
+              <div className="a">{f.a}</div>
+            </details>
+          ))}
         </div>
 
         {/* ================= ALERT SIGNUP ================= */}
+        {SHOW_SAMPLE_BOARD && (
         <div className="cta">
           <h3>Stateline Backup Alert</h3>
           <p>We watch it every Sunday and holiday. Get one text when the backup builds, and one when it clears, so you leave Las Vegas at the right time, not in the middle of it.</p>
@@ -694,6 +687,7 @@ export default function StatelineBoard({ embedded = false }) {
             <button className="btn btn-ghost" type="button" onClick={() => camsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>Back to the Cameras ↑</button>
           </div>
         </div>
+        )}
 
         <footer>
           <div className="frow">
@@ -702,7 +696,9 @@ export default function StatelineBoard({ embedded = false }) {
             <span aria-hidden="true">·</span><span>Year-round page</span>
             <span style={{ marginLeft: "auto" }}>i15pass.com</span>
           </div>
-          <p className="fnote">Mockup readings: every number on this page is a sample value showing how the page will read. On the production page, backup miles and added wait will be measured from live traffic speeds on the Primm to Mountain Pass stretch, compared against that road's normal speed, once its feeds (Nevada 511, Caltrans, and corridor speed data) are connected. Camera stills above are realistic mockups, each labeled MOCKUP, until the live feeds are connected.</p>
+          {SHOW_SAMPLE_BOARD ? (<p className="fnote">Mockup readings: every number on this page is a sample value showing how the page will read. On the production page, backup miles and added wait will be measured from live traffic speeds on the Primm to Mountain Pass stretch, compared against that road's normal speed, once its feeds (Nevada 511, Caltrans, and corridor speed data) are connected. Camera stills above are realistic mockups, each labeled MOCKUP, until the live feeds are connected.</p>) : (
+            <p className="fnote">This page does not measure the Stateline backup yet. Holiday ranges are from past official and news reports, and the live Nevada 511 status for this stretch is shown with it. Backup miles and wait times will be added once the traffic speed feeds are connected.</p>
+          )}
         </footer>
       </div>
     </div>

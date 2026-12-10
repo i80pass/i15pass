@@ -13,9 +13,11 @@ import { getCorridorStatus } from "@/lib/ndot";
 import { webPageSchema, webSiteSchema, faqSchema, roadConditionSchema } from "@/lib/schema";
 
 export const dynamic = "force-dynamic";
+// Dec 10, 2026 (SEO sprint A, C-703): the title ran 84 characters and the
+// description 175, so Google cut both. Both now fit a result.
 export const metadata = {
-  title: `I-15 Conditions and Cameras: Las Vegas, Primm, Mountain Pass, Mesquite | ${SITE.name}.com`,
-  description: "Live I-15 road conditions, cameras, and posted restrictions for Las Vegas, Primm and the California line, Mountain Pass, Mesquite, and the Virgin River Gorge, from Nevada 511.",
+  title: `I-15 Road Conditions & Cameras: Las Vegas Corridor | ${SITE.name}.com`,
+  description: "Live I-15 road conditions, cameras and posted restrictions for Las Vegas, Primm, Mountain Pass, Mesquite and the Virgin River Gorge, from Nevada 511.",
 };
 
 const HOME_FAQS = [

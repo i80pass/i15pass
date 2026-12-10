@@ -44,6 +44,11 @@ export function generateStaticParams() {
   ];
 }
 
+function corridorTitle(c) {
+  const full = `${c.name} Road Conditions and Cameras | ${c.routeLabel} Live`;
+  return full.length <= 65 ? full : `${c.name} Road Conditions | ${c.routeLabel} Live`;
+}
+
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const r = resolve(slug);
@@ -51,7 +56,9 @@ export async function generateMetadata({ params }) {
   if (r.kind === "corridor") {
     const c = r.corridor;
     return {
-      title: `${c.name} Road Conditions and Cameras | ${c.routeLabel} Live`,
+      // C-703: a long place name drops "and Cameras" so the title fits a
+      // result (Mesquite and the Virgin River Gorge ran 75 characters).
+      title: corridorTitle(c),
       description: `Live ${c.name} (${c.routeLabel}) road conditions, ${c.agency || "Nevada 511"} cameras in driving order, posted restrictions, and weather from ${c.fromTo}.`,
       alternates: { canonical: `/${c.slug}` },
     };
@@ -72,7 +79,7 @@ export async function generateMetadata({ params }) {
   }
   return {
     title: `${r.compare.title} | Live Comparison`,
-    description: r.compare.intro,
+    description: r.compare.description || r.compare.intro,
     alternates: { canonical: `/${r.compare.slug}` },
   };
 }

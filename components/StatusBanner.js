@@ -1,6 +1,17 @@
 import Link from "next/link";
 import { SITE } from "@/lib/site-config";
 import { statusSentence } from "@/lib/ndot";
+import OfficialStatusLink from "@/components/OfficialStatusLink";
+
+// The agency the bar is about: Caltrans QuickMap for the California
+// stretches, Nevada 511 for the rest. Used only by the STATUS
+// UNAVAILABLE line, which sends the driver to the official page.
+const CALTRANS_OFFICIAL = { name: "Caltrans QuickMap", url: "https://quickmap.dot.ca.gov/" };
+export function officialAgency(corridor) {
+  return corridor?.statusSource === "caltrans"
+    ? CALTRANS_OFFICIAL
+    : { name: SITE.officialSourceName, url: SITE.officialSourceUrl };
+}
 
 // The verdict block in the master (i80pass) treatment: a full width
 // colored verdict box (emerald when open, amber when a restriction is
@@ -47,6 +58,9 @@ export default function StatusBanner({ corridor, status, heading, href = null, n
         <p className="text-3xl md:text-4xl font-black text-white leading-tight">{statusText}</p>
         {tractionLine && <p className="text-white font-bold text-sm mt-1">{tractionLine}</p>}
         <p className="answer-first text-white/80 font-semibold text-sm mt-1 leading-relaxed">{sentence}</p>
+        {!status.live && (
+          <OfficialStatusLink {...officialAgency(corridor)} className="text-white/80 font-semibold text-sm mt-1" />
+        )}
       </div>
       {href && (
         <span aria-hidden="true" className="ml-auto pl-2 text-white/70 text-3xl font-black leading-none">›</span>
@@ -56,7 +70,15 @@ export default function StatusBanner({ corridor, status, heading, href = null, n
   return (
     <section>
       <h2 className="text-headline-sm text-on-surface mb-2">{heading || `${corridor.routeLabel} ${corridor.name}`}</h2>
-      {href ? (
+      {href && !status.live ? (
+        // Unavailable and linked: the official link may not sit inside
+        // the corridor link, so the corridor link becomes an overlay
+        // under it and the bar looks and clicks the same as before.
+        <div className="relative rounded-2xl">
+          {box}
+          <Link href={href} aria-label={`${corridor.routeLabel} ${corridor.name} details`} className="absolute inset-0 rounded-2xl" />
+        </div>
+      ) : href ? (
         <Link href={href} className="block rounded-2xl">{box}</Link>
       ) : (
         box

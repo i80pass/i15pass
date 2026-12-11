@@ -35,8 +35,6 @@ const alerts = readFileSync(join(root, "app/alerts/page.js"), "utf8");
 check("alerts page uses nwsSummary", alerts.includes("nwsSummary(nws)"));
 check("alerts page renders unread note outside the warnings ternary", /\{unreadTowns\.length > 0 && \(/.test(alerts));
 check("alerts page none line gated on showNone", /\{showNone && \(/.test(alerts));
-const feed = readFileSync(join(root, "app/live-feed/page.js"), "utf8");
-check("live feed uses unreadStretchNote", feed.includes("unreadStretchNote(anyUnread, allEvents.length)"));
 
 if (failures) { console.log(`${failures} failure(s)`); process.exit(1); }
 console.log("all pass");

@@ -1,29 +1,12 @@
-import { NextResponse } from "next/server";
-import { CORRIDORS, statusCorridor } from "@/lib/corridors";
-import { getCorridorStatus, statusSentence } from "@/lib/ndot";
+import { OFFICIAL_STATUS_URL } from "@/lib/official-status";
 
-export const dynamic = "force-dynamic";
+// DORMANT (Tracy, Dec 11, 2026): this site no longer publishes a live road
+// status. The route answers 410 Gone, never cached, and names the official
+// agency report instead.
 
-export async function GET(request) {
-  const { searchParams } = new URL(request.url);
-  const only = searchParams.get("corridor");
-  const list = only ? CORRIDORS.filter((c) => c.slug === only) : CORRIDORS;
-  const out = await Promise.all(
-    list.map(async (c) => {
-      const status = await getCorridorStatus(statusCorridor(c));
-      return {
-        corridor: c.slug,
-        name: c.name,
-        road: c.routeLabel,
-        live: status.live,
-        closed: status.closed,
-        restriction: status.traction,
-        sentence: statusSentence(c, status),
-        updatedAt: status.updatedAt,
-        verifiedAt: status.verifiedAt,
-        source: "Nevada 511 / NDOT",
-      };
-    })
+export function GET() {
+  return Response.json(
+    { retired: true, official: OFFICIAL_STATUS_URL },
+    { status: 410, headers: { "Cache-Control": "no-store" } }
   );
-  return NextResponse.json({ corridors: out, fetchedAt: new Date().toISOString() });
 }

@@ -11,11 +11,11 @@ export const metadata = {
 const SECTIONS = [
   {
     heading: "The Mountain Pass snow day",
-    body: "Snow on this corridor means one place: Mountain Pass, at about 4,730 feet on the California side. The playbook is simple. Read the Primm to State Line verdict before you leave Las Vegas, because the posting that governs the summit is filed on that stretch the moment California posts it. If chains are posted, the decision is made at the chain install areas near the summit, not at 70 miles an hour on the grade; carry them from November through March if this drive is yours. If the road closes, it closes between Primm and Baker with nothing in between, so the waiting happens in Primm or Las Vegas, never on the shoulder of the grade. The February 2023 storms are the standing lesson: drivers who checked at Primm slept in a casino; drivers who did not slept in their cars.",
+    body: "Snow on this corridor means one place: Mountain Pass, at about 4,730 feet on the California side. The playbook is simple. Check Caltrans QuickMap and Nevada 511 before you leave Las Vegas, because the posting that governs the summit comes from California. If chains are posted, the decision is made at the chain install areas near the summit, not at 70 miles an hour on the grade; carry them from November through March if this drive is yours. If the road closes, it closes between Primm and Baker with nothing in between, so the waiting happens in Primm or Las Vegas, never on the shoulder of the grade. The February 2023 storms are the standing lesson: drivers who checked at Primm slept in a casino; drivers who did not slept in their cars.",
   },
   {
     heading: "The monsoon flood night",
-    body: "Summer storms on this corridor are water events, not snow events. A cell over the Spring Mountains can put water across the valley freeway in underpasses and washes, a cell over the Virgin River raises the river through the Gorge, and a cell over the Muddy River flats does the same at Mesquite. The rule is absolute: never drive into water you cannot see the bottom of, at any depth, in any vehicle. Turn around at the first flooded dip. The cameras before the wash crossings are the honest preview, and a flooded road reopens on NDOT's inspection, not on the rain stopping, so watch the verdict, not the sky.",
+    body: "Summer storms on this corridor are water events, not snow events. A cell over the Spring Mountains can put water across the valley freeway in underpasses and washes, a cell over the Virgin River raises the river through the Gorge, and a cell over the Muddy River flats does the same at Mesquite. The rule is absolute: never drive into water you cannot see the bottom of, at any depth, in any vehicle. Turn around at the first flooded dip. The cameras before the wash crossings are the honest preview, and a flooded road reopens on NDOT's inspection, not on the rain stopping, so check Nevada 511, not the sky.",
   },
   {
     heading: "The desert wind day",
@@ -27,7 +27,7 @@ const SECTIONS = [
   },
   {
     heading: "The standing routine",
-    body: "Whatever the season, the routine is the same five minutes: corridor verdict first, cameras in driving order second, the rules page if any posting is up, and the status history if you want to know whether conditions are improving or getting worse. Every one of those lives on this site, read from the same Nevada 511 feed NDOT itself publishes.",
+    body: "Whatever the season, the routine is the same five minutes: the official report first, Nevada 511 for Nevada and Caltrans QuickMap for California, then the cameras in driving order, then the rules page if any posting is up.",
   },
 ];
 

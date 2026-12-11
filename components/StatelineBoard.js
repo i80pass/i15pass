@@ -697,7 +697,7 @@ export default function StatelineBoard({ embedded = false }) {
             <span style={{ marginLeft: "auto" }}>i15pass.com</span>
           </div>
           {SHOW_SAMPLE_BOARD ? (<p className="fnote">Mockup readings: every number on this page is a sample value showing how the page will read. On the production page, backup miles and added wait will be measured from live traffic speeds on the Primm to Mountain Pass stretch, compared against that road's normal speed, once its feeds (Nevada 511, Caltrans, and corridor speed data) are connected. Camera stills above are realistic mockups, each labeled MOCKUP, until the live feeds are connected.</p>) : (
-            <p className="fnote">This page does not measure the Stateline backup yet. Holiday ranges are from past official and news reports, and the live Nevada 511 status for this stretch is shown with it. Backup miles and wait times will be added once the traffic speed feeds are connected.</p>
+            <p className="fnote">This page does not measure the Stateline backup. Holiday ranges are from past official and news reports. For current conditions on this stretch, check Nevada 511 before you leave.</p>
           )}
         </footer>
       </div>

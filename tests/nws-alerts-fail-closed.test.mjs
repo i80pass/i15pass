@@ -33,7 +33,7 @@ const alerts = readFileSync(join(root, "app/alerts/page.js"), "utf8");
 // lib/nws-summary.js (tests/nws-partial-unread.test.mjs covers the logic).
 check("alerts: unread towns from nwsSummary", alerts.includes("nwsSummary(nws)") && alerts.includes("unreadTowns.join"));
 const iUnread = alerts.indexOf("{showNone && (");
-const iNone = alerts.indexOf("No active National Weather Service alerts");
+const iNone = alerts.indexOf("No National Weather Service alert was active");
 check("alerts: none line only behind showNone", iUnread > 0 && iNone > iUnread);
 check("alerts: no claim that no Nevada 511 alerts are showing", !alerts.includes("No Nevada 511 alerts are showing"));
 check("alerts: no bare x.alerts.length filter", !/x\.alerts\.length/.test(alerts));

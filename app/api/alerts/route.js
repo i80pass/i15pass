@@ -1,19 +1,12 @@
-import { NextResponse } from "next/server";
-import { getAlerts, cleanText } from "@/lib/ndot";
+import { OFFICIAL_STATUS_URL } from "@/lib/official-status";
 
-export const revalidate = 300;
+// DORMANT (Tracy, Dec 11, 2026): this site no longer publishes a live road
+// status. The route answers 410 Gone, never cached, and names the official
+// agency report instead.
 
-export async function GET() {
-  const alerts = await getAlerts();
-  return NextResponse.json({
-    // null, never [], when the list was not read: an empty array
-    // reads as "no alerts" to any consumer of this endpoint.
-    read: alerts !== null,
-    alerts: alerts === null ? null : alerts.map((a) => ({
-      message: cleanText(a.Message || a.Title || a.Headline || ""),
-      regions: a.Regions || a.AreaName || null,
-    })),
-    source: "Nevada 511 / NDOT",
-    fetchedAt: new Date().toISOString(),
-  });
+export function GET() {
+  return Response.json(
+    { retired: true, official: OFFICIAL_STATUS_URL },
+    { status: 410, headers: { "Cache-Control": "no-store" } }
+  );
 }

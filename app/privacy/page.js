@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       <h1 className="text-display-lg-mobile md:text-display-lg text-on-surface">Privacy</h1>
       <div className="mt-6 max-w-3xl space-y-4">
         <p className={p}>
-          There are no accounts and no sign in on this site. Every verdict and camera on it can be read without
+          There are no accounts and no sign in on this site. Every page and camera on it can be read without
           giving us anything.
         </p>
         <h2 className="text-lg font-bold text-on-surface pt-2">Analytics</h2>

@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { NO_STATUS_TEXT } from "@/lib/segment-status-text";
 import { notFound } from "next/navigation";
-import StatusBanner, { StatusBannerNotes } from "@/components/StatusBanner";
+import CheckConditions from "@/components/CheckConditions";
+import CorridorNotes from "@/components/CorridorNotes";
+import StretchLinks from "@/components/StretchLinks";
 import CameraGrid from "@/components/CameraGrid";
 import CameraTour from "@/components/CameraTour";
 import FaqBlock from "@/components/FaqBlock";
@@ -14,12 +15,15 @@ import { CORRIDORS, statusCorridor } from "@/lib/corridors";
 import { TOWNS, getTown } from "@/lib/towns";
 import { ROUTES, getRoute } from "@/lib/routes-data";
 import { COMPARES, getCompare } from "@/lib/compare";
-import { getCorridorStatus, getCorridorCameras, getWeatherStations, corridorStations, parseF, cleanEvent } from "@/lib/ndot";
+import { getCorridorCameras, getWeatherStations, corridorStations, parseF } from "@/lib/ndot";
+import { officialFor, CORRIDOR_OFFICIAL } from "@/lib/official-status";
 import { getTownWeather, getWeatherAlerts, getPointWeather, getPointAlerts } from "@/lib/weather";
-import { webPageSchema, faqSchema, roadConditionSchema, cameraListSchema, placeSchema, breadcrumbSchema } from "@/lib/schema";
+import { webPageSchema, faqSchema, cameraListSchema, placeSchema, breadcrumbSchema } from "@/lib/schema";
 import { STATELINE_FAQS } from "@/lib/stateline-faqs";
 
-export const dynamic = "force-dynamic";
+// DORMANT (Tracy, Dec 11, 2026): no live status; saved pages, refreshed
+// every 30 minutes for the weather and camera blocks.
+export const revalidate = 1800;
 export const dynamicParams = false;
 
 function resolve(slug) {
@@ -83,47 +87,6 @@ export async function generateMetadata({ params }) {
     description: r.compare.description || r.compare.intro,
     alternates: { canonical: `/${r.compare.slug}` },
   };
-}
-
-function EventList({ events, agency, credit }) {
-  if (!events?.length) return null;
-  const cleaned = events.map(cleanEvent);
-  return (
-    <section className="mt-8">
-      <h2 className="text-xl font-bold text-on-surface mb-3">{agency ? `${agency} is reporting` : "NDOT is reporting"}</h2>
-      <div className="glass-card rounded-2xl divide-y divide-outline-variant/20 overflow-hidden">
-        {cleaned.slice(0, 10).map((e, i) => (
-          <div key={i} className="px-4 py-3">
-            <p className="text-sm font-bold text-on-surface">
-              {e.type}{e.closureLabel ? ` : ${e.closureLabel}` : ""}
-            </p>
-            <p className="text-sm text-secondary leading-relaxed">{e.comment}</p>
-          </div>
-        ))}
-      </div>
-      <p className="text-xs text-secondary mt-2">{credit || SITE.dataCreditShort}</p>
-    </section>
-  );
-}
-
-function SegmentsList({ segments, agency, credit }) {
-  if (!segments?.length) return null;
-  return (
-    <section className="mt-8">
-      <h2 className="text-xl font-bold text-on-surface mb-3">{agency ? `What ${agency} posts on this stretch` : "What NDOT posts on this stretch"}</h2>
-      <div className="glass-card rounded-2xl divide-y divide-outline-variant/20 overflow-hidden">
-        {segments.slice(0, 8).map((s, i) => (
-          <div key={i} className="px-4 py-3">
-            <p className="text-sm font-bold text-on-surface">{s.LocationDescription || s.RoadwayName}</p>
-            <p className="text-sm text-secondary leading-relaxed">
-              {s.statusText || NO_STATUS_TEXT}{s.secondary?.length ? ` | ${s.secondary.join("; ")}` : ""}
-            </p>
-          </div>
-        ))}
-      </div>
-      <p className="text-xs text-secondary mt-2">{agency ? `Posted in Caltrans' own words, from the Caltrans District 8 feed. ${credit}.` : `Posted in NDOT's own words by Nevada 511. Conditions courtesy NDOT and Nevada 511.`}</p>
-    </section>
-  );
 }
 
 function StationTable({ stations }) {
@@ -193,8 +156,8 @@ async function SummitWeather({ corridor }) {
           </>
         ) : (
           <p className="text-body-md text-secondary leading-relaxed">
-            The National Weather Service forecast for {corridor.weatherPoint.label} is not loading right now. The live
-            verdict above is the part of this page to trust until it returns.
+            The National Weather Service forecast for {corridor.weatherPoint.label} is not loading right now. Check
+            weather.gov for the forecast, and the official road report before you drive.
           </p>
         )}
         <p className="text-xs text-secondary mt-3">Forecast: National Weather Service, for the point itself, not the valley floor.</p>
@@ -204,30 +167,24 @@ async function SummitWeather({ corridor }) {
 }
 
 // The Primm and State Line page is the Stateline backup module: the
-// approved reader board design, with the corridor's live NDOT layer and
-// editorial sections below it. The module carries its own FAQ (schema
+// approved reader board design, with the Check current conditions card
+// (DORMANT, Dec 11, 2026) and editorial sections below it. The module carries its own FAQ (schema
 // from lib/stateline-faqs.js, the same questions it renders), so the
 // corridor FaqBlock is not repeated here.
 async function PrimmPage({ corridor }) {
   const eff = statusCorridor(corridor);
-  const [status, stations] = await Promise.all([
-    getCorridorStatus(eff),
-    getWeatherStations(),
-  ]);
+  const stations = await getWeatherStations();
   const myStations = corridorStations(stations, eff);
   return (
     <main className="px-container-padding-mobile md:px-container-padding-desktop pb-20 md:pb-12">
       <JsonLd data={[
         webPageSchema({ path: `/${corridor.slug}`, title: `${corridor.name} Road Conditions`, description: corridor.intro[0] }),
-        roadConditionSchema(corridor, status),
         faqSchema(STATELINE_FAQS),
         breadcrumbSchema([{ name: "Home", path: "/" }, { name: corridor.name, path: `/${corridor.slug}` }]),
       ]} />
       <StatelineBoard />
-      <section className="mt-10">
-        <h2 className="text-xl md:text-2xl font-bold text-on-surface mb-4">What Nevada 511 is posting on this stretch</h2>
-        <StatusBanner corridor={corridor} status={status} heading={`${corridor.name} right now`} />
-      </section>
+      <CheckConditions {...officialFor(corridor)} className="mt-10" />
+      <CorridorNotes corridor={corridor} />
       <section className="mt-10">
         <h2 className="text-xl md:text-2xl font-bold text-on-surface mb-4">Corridor checkpoints</h2>
         <div className="grid md:grid-cols-2 gap-3">
@@ -240,9 +197,7 @@ async function PrimmPage({ corridor }) {
         </div>
       </section>
 
-      <SegmentsList segments={status.segments} />
       <StationTable stations={myStations} />
-      <EventList events={status.events} />
 
       <EditorialSections sections={corridor.sections} />
 
@@ -266,9 +221,8 @@ async function PrimmPage({ corridor }) {
 async function CorridorPage({ corridor }) {
   if (corridor.slug === "primm-state-line") return <PrimmPage corridor={corridor} />;
   const eff = statusCorridor(corridor);
-  const [status, cameras, stations] = await Promise.all([
-    getCorridorStatus(eff),
-    getCorridorCameras(corridor),
+  const [cameras, stations] = await Promise.all([
+    getCorridorCameras(corridor).catch(() => []),
     getWeatherStations(),
   ]);
   const myStations = corridorStations(stations, eff);
@@ -276,16 +230,13 @@ async function CorridorPage({ corridor }) {
     <main className="px-container-padding-mobile md:px-container-padding-desktop pb-20 md:pb-12">
       <JsonLd data={[
         webPageSchema({ path: `/${corridor.slug}`, title: `${corridor.name} Road Conditions`, description: corridor.intro[0] }),
-        roadConditionSchema(corridor, status),
         faqSchema(corridor.faqs),
         cameraListSchema(cameras, corridor.name),
         breadcrumbSchema([{ name: "Home", path: "/" }, { name: corridor.name, path: `/${corridor.slug}` }]),
       ]} />
       <p className="text-label-md text-primary font-bold uppercase tracking-wide">{corridor.routeLabel} | {corridor.fromTo}</p>
       <h1 className="text-display-lg-mobile md:text-display-lg text-on-surface mt-1">{corridor.name} road conditions</h1>
-      <div className="mt-5">
-        <StatusBanner corridor={corridor} status={status} heading={`${corridor.name} right now`} notes={false} />
-      </div>
+      <CheckConditions {...officialFor(corridor)} />
       {cameras.length > 0 && (
         <section className="mt-8">
           <div className="flex items-baseline justify-between mb-3">
@@ -301,7 +252,7 @@ async function CorridorPage({ corridor }) {
         </section>
       )}
       {/* LAYOUT.md (Dec 10, 2026): coverage note and corridor links after the cameras. */}
-      <StatusBannerNotes corridor={corridor} />
+      <CorridorNotes corridor={corridor} />
 
       {/* Ad slot 1 of 2: below the webcams.
           Renders nothing until AdSense is activated (AdSlot gate). */}
@@ -319,10 +270,8 @@ async function CorridorPage({ corridor }) {
         </div>
       </section>
 
-      <SegmentsList segments={status.segments} agency={corridor.agency} credit={corridor.dataCreditShort} />
       <StationTable stations={myStations} />
       <SummitWeather corridor={corridor} />
-      <EventList events={status.events} agency={corridor.agency} credit={corridor.dataCreditShort} />
 
       {corridor.intro.map((p, i) => (
         <p key={i} className="text-sm md:text-base text-secondary leading-relaxed mt-5 max-w-3xl">{p}</p>
@@ -365,10 +314,7 @@ async function TownPage({ town }) {
   // corridor sit straight under the bars, camera rule applied. A failed
   // camera read shows no grid, never a stand in photo.
   const primary = CORRIDORS.find((c) => c.slug === town.corridors[0]);
-  const [statuses, cameras] = await Promise.all([
-    Promise.all(corridors.map((c) => getCorridorStatus(statusCorridor(c)))),
-    primary ? getCorridorCameras(primary).catch(() => []) : Promise.resolve([]),
-  ]);
+  const cameras = primary ? await getCorridorCameras(primary).catch(() => []) : [];
   const tz = town.state === "UT" ? "America/Denver" : "America/Los_Angeles";
   const today = weather?.periods?.[0];
   return (
@@ -380,11 +326,8 @@ async function TownPage({ town }) {
       <h1 className="text-display-lg-mobile md:text-display-lg text-on-surface">{town.name} weather</h1>
       <p className="text-sm text-secondary mt-2">Elevation about {town.elevation.toLocaleString()} feet | Forecast: National Weather Service</p>
 
-      <div className="grid gap-4 mt-5">
-        {corridors.map((c, i) => (
-          <StatusBanner key={c.slug} corridor={c} status={statuses[i]} href={`/${c.slug}`} />
-        ))}
-      </div>
+      <CheckConditions {...(corridors.length === 1 ? officialFor(corridors[0]) : CORRIDOR_OFFICIAL)} />
+      <StretchLinks corridors={corridors} className="mt-4" />
 
       {cameras.length > 0 && (
         <section className="mt-8" aria-label={`${town.name} cameras`}>
@@ -411,8 +354,8 @@ async function TownPage({ town }) {
           </>
         ) : (
           <p className="answer-first text-body-md text-secondary leading-relaxed">
-            The National Weather Service forecast for {town.name} is not loading right now. The corridor verdicts above
-            are the live part of this page; check weather.gov for the forecast until it returns.
+            The National Weather Service forecast for {town.name} is not loading right now. Check weather.gov for
+            the forecast until it returns.
           </p>
         )}
         {weather?.hourly?.length > 0 && (
@@ -470,8 +413,7 @@ async function TownPage({ town }) {
 
 async function RoutePage({ route }) {
   const corridors = CORRIDORS.filter((c) => route.corridors.includes(c.slug));
-  const statuses = await Promise.all(corridors.map((c) => getCorridorStatus(statusCorridor(c))));
-  const camSets = await Promise.all(corridors.map((c) => getCorridorCameras(c)));
+  const camSets = await Promise.all(corridors.map((c) => getCorridorCameras(c).catch(() => [])));
   const cameras = corridors.flatMap((c, i) => camSets[i]).slice(0, 9);
   return (
     <main className="px-container-padding-mobile md:px-container-padding-desktop pb-20 md:pb-12">
@@ -486,11 +428,8 @@ async function RoutePage({ route }) {
           <StatelineBoard embedded />
         </div>
       )}
-      <div className="grid gap-4 mt-6">
-        {corridors.map((c, i) => (
-          <StatusBanner key={c.slug} corridor={c} status={statuses[i]} href={`/${c.slug}`} />
-        ))}
-      </div>
+      <CheckConditions {...CORRIDOR_OFFICIAL} className="mt-6" />
+      <StretchLinks corridors={corridors} className="mt-4" />
       {cameras.length > 0 && (
         <section className="mt-9">
           <h2 className="text-xl font-bold text-on-surface mb-3">Cameras along the way</h2>
@@ -520,8 +459,7 @@ async function RoutePage({ route }) {
 
 async function ComparePage({ compare }) {
   const corridors = CORRIDORS.filter((c) => compare.corridorSlugs.includes(c.slug));
-  const statuses = await Promise.all(corridors.map((c) => getCorridorStatus(statusCorridor(c))));
-  const camCounts = await Promise.all(corridors.map((c) => getCorridorCameras(c)));
+  const camCounts = await Promise.all(corridors.map((c) => getCorridorCameras(c).catch(() => [])));
   return (
     <main className="px-container-padding-mobile md:px-container-padding-desktop pb-20 md:pb-12">
       <JsonLd data={[
@@ -529,11 +467,8 @@ async function ComparePage({ compare }) {
         faqSchema(compare.faqs),
       ]} />
       <h1 className="text-display-lg-mobile md:text-display-lg text-on-surface">{compare.title}</h1>
-      <div className="grid gap-4 mt-7">
-        {corridors.map((c, i) => (
-          <StatusBanner key={c.slug} corridor={c} status={statuses[i]} href={`/${c.slug}`} />
-        ))}
-      </div>
+      <CheckConditions {...CORRIDOR_OFFICIAL} className="mt-7" />
+      <StretchLinks corridors={corridors} className="mt-4" />
       <section className="mt-9">
         <h2 className="text-xl font-bold text-on-surface mb-3">Side by side</h2>
         <div className="glass-card rounded-2xl overflow-x-auto">

@@ -34,9 +34,5 @@ if (typeof closureLabel === "function") {
   check("road closure label", closureLabel(ev({}), now) === "FULL CLOSURE");
   check("no label for a non closure", closureLabel(ev({ EventType: "Construction", IsFullClosure: false, Description: "Shoulder work." }), now) === null);
 }
-for (const p of ["app/[slug]/page.js", "app/live-feed/page.js"]) {
-  const t = readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
-  check(`${p} prints the closure label, not a blanket FULL CLOSURE`, !t.includes('e.fullClosure ? " : FULL CLOSURE"') && t.includes("e.closureLabel"));
-}
 console.log(fails ? `${fails} FAILED` : "all passed");
 process.exit(fails ? 1 : 0);

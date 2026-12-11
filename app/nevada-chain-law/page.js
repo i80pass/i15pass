@@ -1,21 +1,22 @@
-import StatusBanner from "@/components/StatusBanner";
+import CheckConditions from "@/components/CheckConditions";
+import StretchLinks from "@/components/StretchLinks";
 import FaqBlock from "@/components/FaqBlock";
 import JsonLd from "@/components/JsonLd";
 import { SITE } from "@/lib/site-config";
-import { CORRIDORS, statusCorridor } from "@/lib/corridors";
-import { getCorridorStatus } from "@/lib/ndot";
+import { CORRIDORS } from "@/lib/corridors";
+import { CORRIDOR_OFFICIAL } from "@/lib/official-status";
 import { LAW_INTRO, LAW_SECTIONS, LAW_FAQS, LAW_SOURCES } from "@/lib/law";
 import { webPageSchema, faqSchema } from "@/lib/schema";
 
-export const dynamic = "force-dynamic";
+// DORMANT (Tracy, Dec 11, 2026): no live postings on this page; saved.
+export const revalidate = 1800;
 export const metadata = {
   title: "Nevada Chain and Wind Rules | What NDOT Postings Require on I-15",
   description: "Nevada chain, snow tire, and wind restriction rules in plain English: how NDOT posts requirements on I-15, what each posted phrase obliges you to do, and the live postings for every stretch.",
   alternates: { canonical: SITE.lawPath },
 };
 
-export default async function LawPage() {
-  const statuses = await Promise.all(CORRIDORS.map((c) => getCorridorStatus(statusCorridor(c))));
+export default function LawPage() {
   return (
     <main className="px-container-padding-mobile md:px-container-padding-desktop pb-20 md:pb-12">
       <JsonLd data={[
@@ -27,13 +28,10 @@ export default async function LawPage() {
         <p key={i} className={`text-body-md text-secondary mt-3 max-w-3xl leading-relaxed ${i === 0 ? "answer-first" : ""}`}>{p}</p>
       ))}
 
+      <CheckConditions {...CORRIDOR_OFFICIAL} className="mt-8" />
       <section className="mt-8">
-        <h2 className="text-xl font-bold text-on-surface mb-3">Live postings, stretch by stretch</h2>
-        <div className="grid gap-4">
-          {CORRIDORS.map((c, i) => (
-            <StatusBanner key={c.slug} corridor={c} status={statuses[i]} href={`/${c.slug}`} />
-          ))}
-        </div>
+        <h2 className="text-xl font-bold text-on-surface mb-3">Stretch by stretch</h2>
+        <StretchLinks corridors={CORRIDORS} className="mt-0" />
       </section>
 
       <div className="mt-10 space-y-9">

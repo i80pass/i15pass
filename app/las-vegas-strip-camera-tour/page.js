@@ -4,7 +4,8 @@ import { SITE } from "@/lib/site-config";
 import { getStripCameras } from "@/lib/ndot";
 import { webPageSchema, cameraListSchema } from "@/lib/schema";
 
-export const dynamic = "force-dynamic";
+// DORMANT (Tracy, Dec 11, 2026): saved page, refreshed every 30 minutes.
+export const revalidate = 1800;
 export const metadata = {
   title: "Las Vegas Strip Camera Tour | Walk the Boulevard by Live Camera",
   description: "A walking tour of the Las Vegas Strip told through its live traffic cameras: from the Welcome to Fabulous Las Vegas sign to downtown, one Nevada 511 frame at a time, south to north.",
@@ -93,8 +94,8 @@ export default async function StripTourPage() {
         <h2 className="text-headline-sm text-on-surface mb-2">Driving it instead?</h2>
         <p className="text-sm md:text-base text-secondary leading-relaxed">
           The Strip parallels I-15 for its whole length, and on event nights the freeway is how the boulevard
-          breathes. The <Link href="/las-vegas" className="font-bold text-primary">Las Vegas corridor page</Link> carries
-          the live verdict and the freeway cameras in driving order, and the{" "}
+          breathes. The <Link href="/las-vegas" className="font-bold text-primary">Las Vegas corridor page</Link> covers
+          the freeway through the valley, with a link to the Nevada 511 report, and the{" "}
           <Link href="/las-vegas-to-los-angeles" className="font-bold text-primary">Las Vegas to Los Angeles page</Link> covers
           the drive home.
         </p>

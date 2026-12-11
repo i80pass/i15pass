@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import JsonLd from "@/components/JsonLd";
-import StatusBanner, { StatusBannerNotes } from "@/components/StatusBanner";
+import CheckConditions from "@/components/CheckConditions";
+import CorridorNotes from "@/components/CorridorNotes";
 import { getCorridor } from "@/lib/corridors";
-import { getCorridorStatus } from "@/lib/ndot";
+import { officialFor } from "@/lib/official-status";
 import { getAllCaltransCameras } from "@/lib/caltrans";
 import { webPageSchema, breadcrumbSchema, cameraListSchema } from "@/lib/schema";
 
-export const dynamic = "force-dynamic";
+// DORMANT (Tracy, Dec 11, 2026): no live verdict; saved page.
+export const revalidate = 1800;
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -43,7 +45,6 @@ export default async function CameraDetailPage({ params }) {
   if (idx < 0) notFound();
   const cam = cameras[idx];
   const corridor = getCorridor("cajon-pass");
-  const status = await getCorridorStatus(corridor);
   const prev = idx > 0 ? cameras[idx - 1] : null;
   const next = idx < cameras.length - 1 ? cameras[idx + 1] : null;
   const neighbors = cameras.filter((c, i) => i !== idx && Math.abs(i - idx) <= 2);
@@ -61,19 +62,17 @@ export default async function CameraDetailPage({ params }) {
       ]} />
       <p className="text-label-md text-primary font-bold uppercase tracking-wide">I-15 | Cajon Pass camera {idx + 1} of {cameras.length}</p>
       <h1 className="text-display-lg-mobile md:text-display-lg text-on-surface mt-1">{cam.location}</h1>
-      <div className="mt-5">
-        <StatusBanner corridor={corridor} status={status} heading="Cajon Pass right now" notes={false} />
-      </div>
+      <CheckConditions {...officialFor(corridor)} />
       <figure className="glass-card rounded-2xl overflow-hidden mt-8">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={cam.views[0].url} alt={`I-15 traffic camera at ${cam.location} in Cajon Pass, California, showing current road conditions`} width="640" height="480" loading="eager" fetchPriority="high" className="w-full aspect-[4/3] object-cover bg-surface-container" />
         <figcaption className="p-4 text-sm text-secondary leading-relaxed">
           Live still from the Caltrans CCTV camera at {cam.location} on I-15 in Cajon Pass. Stills refresh with
-          the state feed; in fast weather the corridor verdict above is the authority. Camera image: Caltrans.
+          the state feed; in fast weather, Caltrans' own report is the authority. Camera image: Caltrans.
         </figcaption>
       </figure>
       {/* LAYOUT.md type 3 (PARITY, Dec 10, 2026), as i80pass /cameras/[slug]:
-          H1, status bar with its stamp, the still, then the nearest cameras
+          H1, the Check current conditions card (DORMANT, Dec 11, 2026), the still, then the nearest cameras
           on the corridor; the camera notes and the previous and next links
           come after the grid. */}
       {neighbors.length > 0 && (
@@ -93,7 +92,7 @@ export default async function CameraDetailPage({ params }) {
           </div>
         </section>
       )}
-      <StatusBannerNotes corridor={corridor} />
+      <CorridorNotes corridor={corridor} />
       <div className="mt-8 space-y-4 max-w-3xl">
         <p className="text-sm md:text-base text-secondary leading-relaxed">
           This is camera {idx + 1} of {cameras.length} on the Cajon Pass strip, listed in driving order from
@@ -103,10 +102,9 @@ export default async function CameraDetailPage({ params }) {
         </p>
         <p className="text-sm md:text-base text-secondary leading-relaxed">{zoneNote(idx, cameras.length, cam.location)}</p>
         <p className="text-sm md:text-base text-secondary leading-relaxed">
-          Use this page as one instrument, not the whole panel. The live Cajon Pass verdict at the top folds
-          this stretch of road together with the Caltrans chain control checkpoint, the closure feed, and the
-          summit forecast into one answer, and the neighboring cameras below let you walk the rest of the road
-          in stills before you drive it.
+          Use this page as one instrument, not the whole panel. Caltrans QuickMap, linked at the top, carries
+          the chain control level and any closure for the whole pass, and the neighboring cameras above let you
+          walk the rest of the road in stills before you drive it.
         </p>
       </div>
       <div className="flex flex-wrap gap-3 mt-8">

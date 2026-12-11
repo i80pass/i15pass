@@ -1,12 +1,13 @@
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
-import StatusBanner from "@/components/StatusBanner";
+import CheckConditions from "@/components/CheckConditions";
 import { getCorridor } from "@/lib/corridors";
-import { getCorridorStatus } from "@/lib/ndot";
+import { officialFor } from "@/lib/official-status";
 import { getAllCaltransCameras } from "@/lib/caltrans";
 import { webPageSchema, cameraListSchema } from "@/lib/schema";
 
-export const dynamic = "force-dynamic";
+// DORMANT (Tracy, Dec 11, 2026): no live verdict; saved page.
+export const revalidate = 1800;
 
 export const metadata = {
   title: "Cajon Pass Cameras | I-15 Traffic Cameras Live",
@@ -14,10 +15,9 @@ export const metadata = {
   alternates: { canonical: "/cameras" },
 };
 
-export default async function CamerasPage() {
+export default function CamerasPage() {
   const corridor = getCorridor("cajon-pass");
   const cameras = getAllCaltransCameras();
-  const status = corridor ? await getCorridorStatus(corridor) : null;
   return (
     <main className="px-container-padding-mobile md:px-container-padding-desktop pb-20 md:pb-12">
       <JsonLd data={[
@@ -26,11 +26,7 @@ export default async function CamerasPage() {
       ]} />
       <p className="text-label-md text-primary font-bold uppercase tracking-wide">I-15 | Hesperia to Devore, California</p>
       <h1 className="text-display-lg-mobile md:text-display-lg text-on-surface mt-1">Cajon Pass Cameras</h1>
-      {corridor && status && (
-        <div className="mt-5">
-          <StatusBanner corridor={corridor} status={status} heading="Cajon Pass right now" />
-        </div>
-      )}
+      {corridor && <CheckConditions {...officialFor(corridor)} />}
       <section className="mt-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           {cameras.map((cam) => (
@@ -46,7 +42,7 @@ export default async function CamerasPage() {
         </div>
         <p className="answer-first text-body-md text-secondary mt-5 max-w-3xl leading-relaxed">
           All {cameras.length} Caltrans cameras on I-15 through Cajon Pass, in driving order from the high desert
-          at Hesperia down the grade to Devore. Tap any camera for its own page, with the live pass verdict and
+          at Hesperia down the grade to Devore. Tap any camera for its own page, with
           its neighbors in the strip. These are California cameras only: this site carries no Nevada camera
           images, by NDOT policy.
         </p>
@@ -73,7 +69,7 @@ export default async function CamerasPage() {
         </p>
         <p className="text-sm text-secondary leading-relaxed">
           Camera images: Caltrans District 8 CCTV, the traveler information cameras of the California
-          Department of Transportation. The full pass page, with the live verdict, chain controls, and
+          Department of Transportation. The full pass page, with the chain control levels and
           checkpoints, is the <Link href="/cajon-pass" className="font-bold text-primary">Cajon Pass conditions</Link> page.
         </p>
       </section>

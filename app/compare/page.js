@@ -2,7 +2,8 @@ import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import { COMPARES } from "@/lib/compare";
 import { webPageSchema } from "@/lib/schema";
-export const dynamic = "force-dynamic";
+// DORMANT (Tracy, Dec 11, 2026): saved page, no live verdicts.
+export const revalidate = 1800;
 
 export const metadata = {
   title: "Compare the Drives | I-15 North vs South From Las Vegas",
@@ -17,7 +18,7 @@ export default function CompareHub() {
       <h1 className="text-display-lg-mobile md:text-display-lg text-on-surface">Compare the drives</h1>
       <p className="answer-first text-body-md text-secondary mt-3 max-w-3xl leading-relaxed">
         Las Vegas sits between two very different mountain drives on the same freeway. These pages put them side
-        by side, with the live verdict for each, so the choice between them is made on today's road, not on habit.
+        by side. For today's road on either one, check Nevada 511 and Caltrans before you choose.
       </p>
       <div className="grid md:grid-cols-2 gap-3 mt-8">
         {COMPARES.map((c) => (

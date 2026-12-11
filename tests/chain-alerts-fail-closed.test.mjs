@@ -52,9 +52,6 @@ const alertsFn = weather.slice(weather.indexOf("export async function getPointAl
 check("NWS alerts fetch uses cache no-store", /cache:\s*"no-store"/.test(alertsFn));
 check("NWS alerts fetch has no Next revalidate window", !/next:\s*\{\s*revalidate/.test(alertsFn));
 
-const route = readFileSync(join(root, "app/api/alerts/route.js"), "utf8");
-check("/api/alerts: no [] fallback for an unread list", !/\(alerts \|\| \[\]\)/.test(route));
-check("/api/alerts: null when the list was not read", /alerts === null \? null/.test(route));
 
 console.log(failures ? `${failures} FAILED` : "ALL PASS");
 process.exit(failures ? 1 : 0);

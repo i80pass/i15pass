@@ -29,11 +29,6 @@ check("live closed read RoadClosed", roadConditionSchema(corridor, { live: true,
 const jsonld = readFileSync(join(root, "components/JsonLd.js"), "utf8");
 check("JsonLd drops null blocks", /\.filter\(Boolean\)/.test(jsonld));
 
-const closures = readFileSync(join(root, "app/closures/page.js"), "utf8");
-check("closures: computes anyUnread from live flags", /anyUnread\s*=\s*rows\.some\(\(r\)\s*=>\s*!r\.status\.live\)/.test(closures));
-const iUnread = closures.indexOf(": anyUnread");
-const iClear = closures.indexOf("No full closure is reported on any stretch");
-check("closures: all clear line only after the unread branch", iUnread > 0 && iClear > iUnread);
 
 const dash = new RegExp("[" + String.fromCharCode(0x2013, 0x2014) + "]");
 for (const f of ["lib/schema.js", "components/JsonLd.js", "app/closures/page.js"]) {

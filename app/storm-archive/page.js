@@ -41,10 +41,10 @@ export default function StormArchivePage() {
           and the open desert held high profile vehicles for hours.
         </p>
         <p className="text-sm md:text-base text-secondary leading-relaxed">
-          As the hourly logger records new changes, the storm days appear here in full. For what to do when one
+          Storm days appear here only once our logger has stored their changes. For what to do when one
           arrives, the <Link href="/storm-playbook" className="font-bold text-primary">storm playbook</Link> turns
-          this archive into decisions, and the <Link href="/status-history" className="font-bold text-primary">status history</Link> keeps
-          every change, storm or not.
+          this archive into decisions, and the <Link href="/status-history" className="font-bold text-primary">status history</Link> lists
+          every change the logger stores, storm or not.
         </p>
       </div>
       {entries.length ? (
@@ -61,7 +61,7 @@ export default function StormArchivePage() {
         </div>
       ) : (
         <div className="glass-card rounded-2xl p-4 text-sm text-secondary leading-relaxed mt-8">
-          No storm entries are on the record yet. The archive fills itself, one logged change at a time.
+          No storm entries are on the record yet.
         </div>
       )}
     </main>

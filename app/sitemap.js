@@ -1,3 +1,4 @@
+import { hasStatusHistory } from "@/lib/status-history-state";
 import { SITE } from "@/lib/site-config";
 import { CORRIDORS } from "@/lib/corridors";
 import { TOWNS } from "@/lib/towns";
@@ -20,7 +21,7 @@ export default function sitemap() {
     "/chains",
     "/cameras",
     ...getAllCaltransCameras().map((c) => `/camera/${c.views[0].id}`),
-    "/status-history",
+    ...(hasStatusHistory() ? ["/status-history"] : []),
     "/storm-archive",
     "/storm-playbook",
     "/compare",

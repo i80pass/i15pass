@@ -170,7 +170,7 @@ const WEEK_NB = [
 
 const SVC = {
   sb: [
-    ["Primm", "At the line · Exit 1", "Fuel, food, casinos, outlets, and the last easy stop before California. If the board says wait, this is where you wait it out."],
+    ["Primm", "At the line · Exit 1", "Fuel, food, casinos, outlets, and the last easy stop before California. If the line is backed up, this is where you wait it out."],
     ["Baker", "52 mi past the line", "Fuel, food, and the world's tallest thermometer. First real stop in California, and the point of no return on a jam day."],
     ["Barstow", "117 mi past the line", "Full services, food, and lodging where I-15 meets I-40. If you made it here, the desert is behind you."],
     ["Jean", "11 mi before the line", "Last Nevada fuel before Primm, on the way down from Las Vegas. Top off here and you skip the Primm lines entirely."],
@@ -637,7 +637,7 @@ export default function StatelineBoard({ embedded = false }) {
             </div>
           ))}
         </div>
-        <p className="worst-note">Ranges are from past official and news reports of holiday backups at the state line. The production page will log every jam itself, miles, peak, and when it cleared, so next year's table is measured, not remembered.</p>
+        <p className="worst-note">Ranges are from past official and news reports of holiday backups at the state line.</p>
 
         {/* ================= STOPS & SERVICES ================= */}
         <div className="section-head">
